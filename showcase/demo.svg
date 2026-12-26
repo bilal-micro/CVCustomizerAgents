@@ -1,0 +1,371 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="100%" height="100%" role="img" aria-label="ATS Agentic Live Architecture Flow Simulation">
+  <title>ATS Agentic — Live Architecture Flow Simulation</title>
+  <desc>Self-playing zero-script SVG animation depicting the real CVCustomizerAgents multi-agent LaTeX CV optimization flow: React SPA, Nginx, Django/DRF, OrchestratorAgent, SQLite, OpenRouter API, and External LLM HITL loop.</desc>
+
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-opacity="0.32" stroke-width="1"/>
+    </pattern>
+
+    <radialGradient id="topGlow" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+
+    <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+
+    <!-- Motion paths -->
+    <path id="p-spa-nginx" d="M 115 248 L 115 305"/>
+    <path id="p-nginx-api" d="M 200 337 C 226 337, 220 216, 245 216"/>
+    <path id="p-api-db" d="M 333 252 L 333 422"/>
+    <path id="p-api-orch" d="M 421 200 C 443 200, 440 156, 465 156"/>
+    <path id="p-s1-llm" d="M 536 208 C 536 184, 869 184, 869 208"/>
+    <path id="p-s1-s2" d="M 607 240 L 621 240"/>
+    <path id="p-s2-llm" d="M 763 240 L 798 240"/>
+    <path id="p-s2-s3" d="M 692 272 C 692 292, 536 286, 536 306"/>
+    <path id="p-s3-ext" d="M 536 370 C 536 408, 725 408, 798 386"/>
+    <path id="p-ext-spa" d="M 869 418 C 869 496, 80 496, 80 248"/>
+    <path id="p-s3-s4" d="M 607 338 L 621 338"/>
+    <path id="p-s4-llm" d="M 763 324 C 786 324, 778 260, 798 260"/>
+    <path id="p-orch-db" d="M 465 170 C 434 170, 444 458, 421 458"/>
+
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sans { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .node-title { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11.6px; font-weight: 700; fill: #f1f5f9; }
+      .node-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.1px; fill: #94a3b8; }
+      .layer-lbl { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; font-weight: 700; fill: #475569; letter-spacing: 1.2px; }
+      .edge { fill: none; stroke: #25324a; stroke-width: 2; }
+      .edge-dash { fill: none; stroke: #2b3a55; stroke-width: 1.8; stroke-dasharray: 5 5; }
+      .cap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #e2e8f0; opacity: 0; }
+      .mval { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #f8fafc; opacity: 0; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="960" height="560" rx="16" fill="#070b14"/>
+  <rect width="960" height="560" rx="16" fill="url(#grid)"/>
+  <rect width="960" height="560" rx="16" fill="url(#topGlow)"/>
+  <rect x="0.75" y="0.75" width="958.5" height="558.5" rx="15.5" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="18" y="14" width="924" height="52" rx="11" fill="#0d1322" fill-opacity="0.92" stroke="#1e293b"/>
+  <rect x="30" y="24" width="32" height="32" rx="8" fill="url(#brandGrad)"/>
+  <text x="46" y="45" text-anchor="middle" class="sans" font-size="13" font-weight="800" fill="#060912">AA</text>
+  <text x="74" y="37" class="sans" font-size="14" font-weight="700" fill="#f8fafc">ATS Agentic — Live Architecture Flow Simulation</text>
+  <text x="74" y="53" class="sans" font-size="10.5" fill="#94a3b8">Auto-playing inline SVG · Zero JS · Django 6 + DRF · 6-Sub-Agent Matching · HITL LaTeX · OpenRouter BYOK</text>
+
+  <!-- Live pill -->
+  <rect x="822" y="29" width="106" height="22" rx="11" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.45"/>
+  <circle cx="838" cy="40" r="3.5" fill="#10b981">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="849" y="43.5" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">LIVE · 18s LOOP</text>
+
+  <!-- Live Metrics Strip -->
+  <g transform="translate(18, 76)">
+    <!-- Status -->
+    <rect x="0" y="0" width="224" height="44" rx="8" fill="#0d1322" stroke="#1e293b"/>
+    <text x="12" y="15" class="sans" font-size="8.8" font-weight="700" fill="#64748b" letter-spacing="0.8">PROCESS STATUS</text>
+    <text x="12" y="33" class="mval" fill="#22d3ee">running (lock acquired)
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.46;0.47;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="12" y="33" class="mval" fill="#f59e0b">awaiting_manual_input
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.47;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="12" y="33" class="mval" fill="#22d3ee">running (Phase 2 eval)
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.74;0.75;0.88;0.89;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="12" y="33" class="mval" fill="#10b981">completed (gate passed)
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.88;0.89;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+
+    <!-- Iteration -->
+    <rect x="233" y="0" width="224" height="44" rx="8" fill="#0d1322" stroke="#1e293b"/>
+    <text x="245" y="15" class="sans" font-size="8.8" font-weight="700" fill="#64748b" letter-spacing="0.8">ITERATION / RETRY</text>
+    <text x="245" y="33" class="mval">0 / 5  ·  retries 0 / 3
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.46;0.47;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="245" y="33" class="mval">1 / 5  ·  HITL active
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.47;0.88;0.89;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="245" y="33" class="mval" fill="#6ee7b7">1 / 5  ·  CV saved
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.88;0.89;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+
+    <!-- ATS Score -->
+    <rect x="466" y="0" width="224" height="44" rx="8" fill="#0d1322" stroke="#1e293b"/>
+    <text x="478" y="15" class="sans" font-size="8.8" font-weight="700" fill="#64748b" letter-spacing="0.8">ATS SCORE (GATE &gt;= 80)</text>
+    <text x="478" y="33" class="mval" fill="#94a3b8">pending Phase 2...
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="478" y="33" class="mval" fill="#10b981">86.0 / 100  (temp = 0)
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+
+    <!-- Match Rate -->
+    <rect x="699" y="0" width="225" height="44" rx="8" fill="#0d1322" stroke="#1e293b"/>
+    <text x="711" y="15" class="sans" font-size="8.8" font-weight="700" fill="#64748b" letter-spacing="0.8">MATCH RATE (GATE &gt;= 75%)</text>
+    <text x="711" y="33" class="mval" fill="#94a3b8">analyzing...
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.34;0.35;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="711" y="33" class="mval" fill="#f59e0b">62.0%  (baseline)
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.34;0.35;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+    <text x="711" y="33" class="mval" fill="#10b981">84.5%  (+22.5% lift)
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+    </text>
+  </g>
+
+  <!-- Layer Headers -->
+  <text x="115" y="140" text-anchor="middle" class="layer-lbl">CLIENT / EDGE</text>
+  <text x="333" y="140" text-anchor="middle" class="layer-lbl">DJANGO / DRF</text>
+  <text x="614" y="140" text-anchor="middle" class="layer-lbl">MULTI-AGENT PIPELINE</text>
+  <text x="869" y="140" text-anchor="middle" class="layer-lbl">EXTERNAL / LLM</text>
+
+  <!-- Pipeline Boundary -->
+  <rect x="448" y="128" width="332" height="270" rx="14" fill="#6366f1" fill-opacity="0.045" stroke="#1e293b" stroke-dasharray="4 4"/>
+
+  <!-- Static Edges -->
+  <use href="#p-spa-nginx" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-nginx-api" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-api-db" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-api-orch" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-s1-llm" class="edge-dash" marker-end="url(#arrow)"/>
+  <use href="#p-s1-s2" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-s2-llm" class="edge-dash" marker-end="url(#arrow)"/>
+  <use href="#p-s2-s3" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-s3-ext" class="edge-dash" marker-end="url(#arrow)"/>
+  <use href="#p-ext-spa" class="edge-dash" marker-end="url(#arrow)"/>
+  <use href="#p-s3-s4" class="edge" marker-end="url(#arrow)"/>
+  <use href="#p-s4-llm" class="edge-dash" marker-end="url(#arrow)"/>
+  <use href="#p-orch-db" class="edge-dash" marker-end="url(#arrow)"/>
+
+  <!-- Animated Glowing Packets (18s synchronized sequence) -->
+  <!-- 1: SPA -> Nginx (0s - 1.8s) -->
+  <circle r="6" fill="#22d3ee" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.01;0.095;0.11;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.01;0.10;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-spa-nginx"/>
+    </animateMotion>
+  </circle>
+  <!-- 2: Nginx -> API (1.8s - 3.2s) -->
+  <circle r="6" fill="#22d3ee" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.10;0.11;0.175;0.19;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.10;0.18;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-nginx-api"/>
+    </animateMotion>
+  </circle>
+  <!-- 3: API -> DB (2.8s - 4.0s) -->
+  <circle r="5.5" fill="#6366f1" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.15;0.16;0.215;0.23;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.15;0.22;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-api-db"/>
+    </animateMotion>
+  </circle>
+  <!-- 4: API -> Orch (3.6s - 4.8s) -->
+  <circle r="6" fill="#22d3ee" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.20;0.21;0.265;0.28;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.20;0.27;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-api-orch"/>
+    </animateMotion>
+  </circle>
+  <!-- 5: S1 -> OpenRouter (4.8s - 6.3s) -->
+  <circle r="6" fill="#22d3ee" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.265;0.275;0.345;0.36;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.265;0.35;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-s1-llm"/>
+    </animateMotion>
+  </circle>
+  <!-- 6: S2 -> OpenRouter (6.4s - 8.2s) -->
+  <circle r="6" fill="#22d3ee" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.355;0.365;0.45;0.465;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.355;0.455;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-s2-llm"/>
+    </animateMotion>
+  </circle>
+  <!-- 7: S3 -> External LLM (HITL Pause) (8.4s - 10.8s) -->
+  <circle r="6.5" fill="#f59e0b" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.465;0.475;0.595;0.61;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.465;0.60;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-s3-ext"/>
+    </animateMotion>
+  </circle>
+  <!-- 8: External LLM -> SPA (Submit LaTeX) (11.0s - 13.4s) -->
+  <circle r="6.5" fill="#f59e0b" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.61;0.62;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.61;0.745;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-ext-spa"/>
+    </animateMotion>
+  </circle>
+  <!-- 9: S4 -> OpenRouter (Strict temp=0) (13.6s - 15.8s) -->
+  <circle r="6" fill="#22d3ee" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.755;0.765;0.875;0.89;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.755;0.88;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-s4-llm"/>
+    </animateMotion>
+  </circle>
+  <!-- 10: Orch -> SQLite (Completed!) (16.0s - 17.8s) -->
+  <circle r="6.5" fill="#10b981" filter="url(#glow)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.888;0.898;0.985;1" dur="18s" repeatCount="indefinite"/>
+    <animateMotion dur="18s" repeatCount="indefinite" keyTimes="0;0.888;0.985;1" keyPoints="0;0;1;1" calcMode="linear">
+      <mpath href="#p-orch-db"/>
+    </animateMotion>
+  </circle>
+
+  <!-- Nodes -->
+  <!-- React SPA -->
+  <g transform="translate(30, 180)">
+    <rect width="170" height="68" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#22d3ee;#22d3ee;#334155;#334155;#22d3ee;#10b981;#334155" keyTimes="0;0.11;0.12;0.70;0.76;0.90;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="12" y="34" class="node-title">React 19 SPA</text>
+    <text x="12" y="50" class="node-sub">Vite 8 · /cv-ats · 3s Poll</text>
+  </g>
+
+  <!-- Nginx -->
+  <g transform="translate(30, 305)">
+    <rect width="170" height="64" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#10b981;#334155" keyTimes="0;0.08;0.18;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="12" y="32" class="node-title">Nginx Reverse Proxy</text>
+    <text x="12" y="48" class="node-sub">/cv-ats/api/ -&gt; :8000</text>
+  </g>
+
+  <!-- Django API -->
+  <g transform="translate(245, 180)">
+    <rect width="176" height="72" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#10b981;#334155" keyTimes="0;0.14;0.27;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="12" y="35" class="node-title">Django 6 + DRF API</text>
+    <text x="12" y="52" class="node-sub">SimpleJWT · select_for_update</text>
+  </g>
+
+  <!-- SQLite DB -->
+  <g transform="translate(245, 422)">
+    <rect width="176" height="64" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#6366f1;#334155;#10b981;#10b981" keyTimes="0;0.18;0.30;0.90;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="12" y="31" class="node-title">SQLite Database</text>
+    <text x="12" y="47" class="node-sub">Job · ProcessRun · StageResult</text>
+  </g>
+
+  <!-- Orchestrator -->
+  <g transform="translate(465, 148)">
+    <rect width="298" height="48" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#22d3ee;#f59e0b;#22d3ee;#10b981;#10b981" keyTimes="0;0.22;0.45;0.55;0.76;0.90;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="14" y="22" class="node-title">OrchestratorAgent (Daemon Thread)</text>
+    <text x="14" y="37" class="node-sub">Retries (3x) · Cancel Guard · Restart Recovery</text>
+  </g>
+
+  <!-- S1 -->
+  <g transform="translate(465, 208)">
+    <rect width="142" height="64" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#10b981;#10b981" keyTimes="0;0.27;0.36;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="11" y="32" class="node-title">1. KeywordExtractor</text>
+    <text x="11" y="48" class="node-sub">Priority 1-10 JD JSON</text>
+  </g>
+
+  <!-- S2 -->
+  <g transform="translate(621, 208)">
+    <rect width="142" height="64" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#10b981;#10b981" keyTimes="0;0.36;0.47;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="11" y="32" class="node-title">2. CVMatcher (6x)</text>
+    <text x="11" y="48" class="node-sub">fuzzywuzzy + 5 LLM</text>
+  </g>
+
+  <!-- S3 -->
+  <g transform="translate(465, 306)">
+    <rect width="142" height="64" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#f59e0b;#f59e0b;#10b981;#10b981" keyTimes="0;0.47;0.74;0.76;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="11" y="32" class="node-title">3. CVUpdater</text>
+    <text x="11" y="48" class="node-sub">Skill Translation Prompt</text>
+  </g>
+
+  <!-- S4 -->
+  <g transform="translate(621, 306)">
+    <rect width="142" height="64" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#10b981;#10b981" keyTimes="0;0.76;0.88;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="11" y="32" class="node-title">4. ATSRater</text>
+    <text x="11" y="48" class="node-sub">Strict Rubric · temp=0</text>
+  </g>
+
+  <!-- OpenRouter -->
+  <g transform="translate(798, 208)">
+    <rect width="142" height="72" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#22d3ee;#22d3ee;#334155;#22d3ee;#10b981;#10b981" keyTimes="0;0.29;0.46;0.50;0.77;0.90;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="11" y="34" class="node-title">OpenRouter API</text>
+    <text x="11" y="51" class="node-sub">7-Strategy JSON Repair</text>
+  </g>
+
+  <!-- External LLM -->
+  <g transform="translate(798, 346)">
+    <rect width="142" height="72" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.6">
+      <animate attributeName="stroke" values="#334155;#f59e0b;#f59e0b;#10b981;#334155;#334155" keyTimes="0;0.50;0.66;0.75;0.90;1" dur="18s" repeatCount="indefinite"/>
+    </rect>
+    <text x="11" y="34" class="node-title">External LLM</text>
+    <text x="11" y="51" class="node-sub">User HITL LaTeX Edit</text>
+  </g>
+
+  <!-- Bottom Step Caption & Progress Bar -->
+  <rect x="18" y="502" width="924" height="44" rx="10" fill="#0d1322" stroke="#1e293b"/>
+  <rect x="18" y="502" width="0" height="3.5" rx="2" fill="url(#progressGrad)">
+    <animate attributeName="width" values="0;924" dur="18s" repeatCount="indefinite"/>
+  </rect>
+
+  <text x="32" y="530" class="cap">
+    <tspan fill="#22d3ee" font-weight="700">[1/7 POST /jobs/]</tspan>  User uploads Job Description + LaTeX CV via React 19 SPA (/cv-ats)
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.14;0.15;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+  <text x="32" y="530" class="cap">
+    <tspan fill="#6366f1" font-weight="700">[2/7 LOCK + SPAWN]</tspan>  select_for_update() locks user, cancels stale runs, starts daemon thread
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.14;0.15;0.26;0.27;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+  <text x="32" y="530" class="cap">
+    <tspan fill="#22d3ee" font-weight="700">[3/7 STAGE 1]</tspan>  KeywordExtractorAgent extracts prioritized ATS skills via OpenRouter
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.26;0.27;0.35;0.36;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+  <text x="32" y="530" class="cap">
+    <tspan fill="#22d3ee" font-weight="700">[4/7 STAGE 2 (6x)]</tspan>  CVMatcherAgent: fuzzywuzzy + 5 LLM sub-agents -&gt; baseline Match 62.0%
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.35;0.36;0.46;0.47;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+  <text x="32" y="530" class="cap">
+    <tspan fill="#f59e0b" font-weight="700">[5/7 HITL PAUSE]</tspan>  CVUpdater builds Skill Translation prompt -&gt; status: awaiting_manual_input
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.47;0.60;0.61;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+  <text x="32" y="530" class="cap">
+    <tspan fill="#f59e0b" font-weight="700">[6/7 RESUBMIT]</tspan>  POST /submit_manual_latex/ validates \begin/\end{document} &amp; balanced braces
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.60;0.61;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+  <text x="32" y="530" class="cap">
+    <tspan fill="#10b981" font-weight="700">[7/7 GATE PASSED]</tspan>  ATSRater (temp=0): ATS 86.0 &gt;= 80 &amp; Match 84.5% &gt;= 75% -&gt; Job.latex_cv saved!
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.74;0.75;1" dur="18s" repeatCount="indefinite"/>
+  </text>
+</svg>

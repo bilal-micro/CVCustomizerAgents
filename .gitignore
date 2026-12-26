@@ -106,7 +106,6 @@ temp/
 tmp/
 
 # Plans and execution summaries (development artifacts)
-Plans/
 !Plans/.gitkeep
 
 # Backup files

@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS Agentic — Interactive Architecture Flow Simulator</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elevated: #0d1322;
+      --surface: #111827;
+      --surface-2: #161f33;
+      --border: #1e293b;
+      --border-bright: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --indigo: #6366f1;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(13, 19, 34, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #060912;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 7px 12px;
+      transition: background 150ms, border-color 150ms, transform 100ms, color 150ms;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: var(--indigo);
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.scenario.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--indigo);
+      color: #c7d2fe;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.22);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: #818cf8;
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+    }
+
+    select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .metric-value {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--text-dim);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .canvas-card {
+      background:
+        linear-gradient(rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+        var(--bg-elevated);
+      background-size: 28px 28px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.65);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      padding: 8px;
+      overflow-x: auto;
+    }
+
+    svg#arch {
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      display: block;
+    }
+
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--cyan), var(--emerald));
+      transition: width 280ms ease;
+    }
+
+    .step-banner {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.7);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .step-banner strong { color: #c7d2fe; }
+    .step-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-dim);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .log-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      max-height: 620px;
+      overflow: hidden;
+    }
+
+    .log-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(7, 11, 20, 0.65);
+    }
+
+    .log-list {
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .log-empty {
+      color: var(--text-dim);
+      font-size: 12px;
+      text-align: center;
+      padding: 36px 14px;
+    }
+
+    .log-entry {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      animation: fadeSlide 220ms ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-entry.level-processing { border-left: 3px solid var(--cyan); }
+    .log-entry.level-success { border-left: 3px solid var(--emerald); }
+    .log-entry.level-paused { border-left: 3px solid var(--amber); }
+    .log-entry.level-error { border-left: 3px solid var(--rose); }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+    }
+
+    .log-tag {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+    }
+
+    .level-error .log-tag { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+    .level-success .log-tag { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .level-paused .log-tag { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+
+    .log-time { color: var(--text-dim); }
+    .log-msg { color: var(--text); margin-bottom: 5px; }
+
+    .log-payload {
+      background: #060a12;
+      border: 1px solid #1a2438;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #93c5fd;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    .node-rect { transition: stroke 220ms, fill 220ms, filter 220ms; }
+    .edge-path { fill: none; stroke: #25324a; stroke-width: 2; transition: stroke 220ms, stroke-width 220ms; }
+    .edge-path.dashed { stroke-dasharray: 5 5; }
+    .edge-path.active { stroke: var(--cyan); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(34,211,238,0.65)); }
+    .edge-path.active-error { stroke: var(--rose); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(244,63,94,0.7)); }
+    .edge-path.active-paused { stroke: var(--amber); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(245,158,11,0.7)); }
+    .edge-path.active-success { stroke: var(--emerald); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(16,185,129,0.65)); }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .log-card { max-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">AA</div>
+        <div>
+          <h1>ATS Agentic — Architecture Flow Simulator</h1>
+          <p>Real-time simulation of Django 6 + DRF, OrchestratorAgent, 6-Sub-Agent Matching, HITL LaTeX Loop &amp; OpenRouter BYOK</p>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="chip">/cv-ats/api/*</span>
+        <span class="chip">Gate: ATS ≥ 80 &amp; Match ≥ 75</span>
+        <span class="chip">Zero Dependencies</span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="btn-group" id="scenarioButtons">
+        <button class="scenario active" data-scenario="standard">Run Standard Flow</button>
+        <button class="scenario" data-scenario="iteration">Concurrent Lock &amp; Burst Loop</button>
+        <button class="scenario" data-scenario="recovery">Failure, JSON Repair &amp; Recovery</button>
+      </div>
+      <div class="btn-group">
+        <button class="primary" id="playPauseBtn">▶ Play</button>
+        <button id="stepBtn">Step →</button>
+        <button id="resetBtn">↺ Reset</button>
+        <select id="speedSelect" title="Playback Speed">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2.0×</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div class="metric">
+        <span class="metric-label">Process Status</span>
+        <span class="metric-value"><span class="dot" id="statusDot"></span><span id="mStatus">idle</span></span>
+        <span class="metric-sub" id="mScenarioName">Standard Optimization Flow</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Iteration</span>
+        <span class="metric-value" id="mIteration">0 / 5</span>
+        <span class="metric-sub">default max_iterations = 5</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">ATS Score</span>
+        <span class="metric-value" id="mAts">—</span>
+        <span class="metric-sub">target ≥ 80.0 (temp = 0)</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Match Rate</span>
+        <span class="metric-value" id="mMatch">—</span>
+        <span class="metric-sub">target ≥ 75.0%</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Retries / Lock</span>
+        <span class="metric-value" id="mRetries">0 / 3</span>
+        <span class="metric-sub" id="mNote">1 active run per user</span>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="canvas-card">
+        <div class="canvas-bar">
+          <span><strong>System Topology</strong> — live state transitions &amp; packet routing</span>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#64748b"></span>Idle</span>
+            <span class="legend-item"><span class="dot" style="background:#22d3ee"></span>Processing</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981"></span>Success</span>
+            <span class="legend-item"><span class="dot" style="background:#f59e0b"></span>HITL / Paused</span>
+            <span class="legend-item"><span class="dot" style="background:#f43f5e"></span>Retry / Error</span>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="arch" viewBox="0 0 960 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+              </marker>
+              <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee" />
+              </marker>
+              <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" />
+              </marker>
+              <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e" />
+              </marker>
+            </defs>
+
+            <!-- Layer Labels -->
+            <text x="115" y="28" fill="#475569" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.2">CLIENT / EDGE</text>
+            <text x="340" y="28" fill="#475569" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.2">DJANGO / DRF</text>
+            <text x="615" y="28" fill="#475569" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.2">MULTI-AGENT PIPELINE</text>
+            <text x="860" y="28" fill="#475569" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.2">EXTERNAL / LLM</text>
+
+            <rect x="448" y="42" width="332" height="314" rx="14" fill="rgba(99,102,241,0.04)" stroke="#1e293b" stroke-dasharray="4 4" />
+            <g id="edgesLayer"></g>
+            <g id="packetsLayer"></g>
+            <g id="nodesLayer"></g>
+          </svg>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="step-banner">
+          <span id="stepText">Select a scenario and click <strong>Play</strong> (or <strong>Step →</strong>) to simulate the live architecture.</span>
+          <span class="step-counter" id="stepCounter">0 / 0</span>
+        </div>
+      </section>
+
+      <aside class="log-card">
+        <div class="log-header">
+          <span>Live Event Log &amp; Payloads</span>
+          <span class="chip" id="logCount">0 events</span>
+        </div>
+        <div class="log-list" id="logList">
+          <div class="log-empty">No events yet. Press Play to watch packets traverse Nginx, Django/DRF, OrchestratorAgent, SQLite, and OpenRouter.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const STATE_STYLE = {
+      idle:       { stroke: '#334155', fill: '#0f172a', badge: '#475569', text: '#94a3b8', label: 'IDLE' },
+      processing: { stroke: '#22d3ee', fill: '#082636', badge: '#22d3ee', text: '#cffafe', label: 'PROCESSING' },
+      success:    { stroke: '#10b981', fill: '#07271e', badge: '#10b981', text: '#d1fae5', label: 'SUCCESS' },
+      paused:     { stroke: '#f59e0b', fill: '#2a1d06', badge: '#f59e0b', text: '#fef3c7', label: 'HITL PAUSE' },
+      error:      { stroke: '#f43f5e', fill: '#2b0b15', badge: '#f43f5e', text: '#ffe4e6', label: 'RETRY/ERR' }
+    };
+
+    const NODES = [
+      { id: 'spa',   x: 30,  y: 120, w: 170, h: 68, title: 'React 19 SPA',          sub: 'Vite 8 · /cv-ats · 3s Poll' },
+      { id: 'nginx', x: 30,  y: 255, w: 170, h: 64, title: 'Nginx Reverse Proxy',   sub: '/cv-ats/api/ → backend:8000' },
+      { id: 'api',   x: 245, y: 120, w: 176, h: 72, title: 'Django 6 + DRF API',    sub: 'SimpleJWT · select_for_update' },
+      { id: 'db',    x: 245, y: 388, w: 176, h: 72, title: 'SQLite Database',       sub: 'UserProfile · Job · ProcessRun' },
+      { id: 'orch',  x: 465, y: 60,  w: 298, h: 56, title: 'OrchestratorAgent',     sub: 'Daemon Thread · Cancel & Restart Guard' },
+      { id: 's1',    x: 465, y: 142, w: 142, h: 64, title: '1. KeywordExtractor', sub: 'Priority 1-10 JD JSON' },
+      { id: 's2',    x: 621, y: 142, w: 142, h: 64, title: '2. CVMatcher (6x)',   sub: 'fuzzywuzzy + 5 LLM' },
+      { id: 's3',    x: 465, y: 242, w: 142, h: 64, title: '3. CVUpdater',        sub: 'Skill Translation Prompt' },
+      { id: 's4',    x: 621, y: 242, w: 142, h: 64, title: '4. ATSRater',         sub: 'Strict Rubric · temp=0' },
+      { id: 'llm',   x: 798, y: 142, w: 142, h: 72, title: 'OpenRouter API',      sub: 'LLMService · 7-Strategy' },
+      { id: 'ext',   x: 798, y: 295, w: 142, h: 72, title: 'External LLM',        sub: 'User HITL LaTeX Edit' }
+    ];
+
+    const EDGES = [
+      { id: 'spa-nginx',  from: 'spa',   to: 'nginx', d: 'M115 188 L115 255' },
+      { id: 'nginx-api',  from: 'nginx', to: 'api',   d: 'M200 287 C225 287, 222 156, 245 156' },
+      { id: 'api-db',     from: 'api',   to: 'db',    d: 'M333 192 L333 388' },
+      { id: 'api-orch',   from: 'api',   to: 'orch',  d: 'M421 140 C442 140, 440 88, 465 88' },
+      { id: 'orch-s1',    from: 'orch',  to: 's1',    d: 'M536 116 L536 142' },
+      { id: 's1-s2',      from: 's1',    to: 's2',    d: 'M607 174 L621 174' },
+      { id: 's2-s3',      from: 's2',    to: 's3',    d: 'M692 206 C692 226, 536 220, 536 242' },
+      { id: 's3-ext',     from: 's3',    to: 'ext',   d: 'M536 306 C536 348, 725 348, 798 334', dashed: true },
+      { id: 'ext-spa',    from: 'ext',   to: 'spa',   d: 'M869 367 C869 485, 80 485, 80 188', dashed: true },
+      { id: 's3-s4',      from: 's3',    to: 's4',    d: 'M607 274 L621 274' },
+      { id: 's1-llm',     from: 's1',    to: 'llm',   d: 'M536 142 C536 120, 869 120, 869 142', dashed: true },
+      { id: 's2-llm',     from: 's2',    to: 'llm',   d: 'M763 174 L798 174', dashed: true },
+      { id: 's4-llm',     from: 's4',    to: 'llm',   d: 'M763 262 C785 262, 778 196, 798 196', dashed: true },
+      { id: 'orch-db',    from: 'orch',  to: 'db',    d: 'M465 104 C432 104, 444 424, 421 424', dashed: true },
+      { id: 's4-s3',      from: 's4',    to: 's3',    d: 'M692 306 C692 332, 536 332, 536 306', dashed: true }
+    ];
+
+    const SCENARIOS = {
+      standard: {
+        name: 'Standard Optimization Flow',
+        steps: [
+          {
+            label: 'POST /cv-ats/api/jobs/ — User uploads Job Description & LaTeX CV',
+            tag: 'POST /jobs/', level: 'processing', edge: 'spa-nginx', color: '#22d3ee',
+            nodes: { spa: 'processing', nginx: 'processing' },
+            metrics: { status: 'creating', iteration: '0 / 5', ats: '—', match: '—', retries: '0 / 3' },
+            payload: { title: 'Senior Backend Engineer', additional_skills: 'Docker, Redis, pytest', latex_cv: '\\begin{document}...\\end{document}' }
+          },
+          {
+            label: 'Django/DRF validates JWT & atomically persists Job',
+            tag: 'AUTH + DB', level: 'success', edge: 'nginx-api', color: '#22d3ee',
+            nodes: { nginx: 'success', api: 'processing', db: 'processing' },
+            payload: { user: 'demo_user', jwt: 'HS256 Bearer (1h)', job_id: '7a3c9e10-...' }
+          },
+          {
+            label: 'POST /run_process/ — select_for_update() locks user & spawns daemon thread',
+            tag: 'LOCK + SPAWN', level: 'processing', edge: 'api-orch', color: '#22d3ee',
+            nodes: { api: 'success', db: 'success', orch: 'processing' },
+            metrics: { status: 'running', iteration: '0 / 5', note: 'user row locked; 0 stale cancelled' },
+            payload: { process_run_id: 'f19b2a44-...', status: 'running', max_retries: 3, max_iterations: 5 }
+          },
+          {
+            label: 'Stage 1: KeywordExtractorAgent extracts prioritized ATS keywords via OpenRouter',
+            tag: 'STAGE 1', level: 'processing', edge: 's1-llm', color: '#22d3ee',
+            nodes: { orch: 'processing', s1: 'processing', llm: 'processing' },
+            payload: { hard_skills: [{ skill: 'Django', priority: 10 }, { skill: 'PostgreSQL', priority: 9 }], keywords: [{ keyword: 'REST API', priority: 9 }] }
+          },
+          {
+            label: 'Stage 2: CVMatcherAgent runs deterministic fuzzywuzzy + 5 LLM sub-agents',
+            tag: 'STAGE 2 (6x)', level: 'processing', edge: 's2-llm', color: '#22d3ee',
+            nodes: { s1: 'success', s2: 'processing', llm: 'processing' },
+            metrics: { match: '62.0%' },
+            payload: { match_rate: 62.0, overall_keyword_coverage: 0.64, matched: ['Django', 'REST API'], missing: ['PostgreSQL'], similarity_threshold: 85 }
+          },
+          {
+            label: 'Stage 3: CVUpdaterAgent compiles Skill Translation prompt & pauses HITL',
+            tag: 'HITL PAUSE', level: 'paused', edge: 's3-ext', color: '#f59e0b',
+            nodes: { s2: 'success', llm: 'success', s3: 'paused', ext: 'paused', db: 'success' },
+            metrics: { status: 'awaiting_manual_input', iteration: '1 / 5' },
+            payload: { status: 'awaiting_manual_input', stage: 'cv_update', rule: 'Map missing tools to existing architecture; NO fabrication' }
+          },
+          {
+            label: 'User runs prompt in External LLM & submits updated LaTeX via /submit_manual_latex/',
+            tag: 'POST /submit_manual_latex/', level: 'paused', edge: 'ext-spa', color: '#f59e0b',
+            nodes: { ext: 'success', spa: 'processing', api: 'processing' },
+            metrics: { status: 'running' },
+            payload: { validation: { begin_doc: true, end_doc: true, balanced_braces: true }, valid: true }
+          },
+          {
+            label: 'Phase 2: Re-match updated LaTeX + Stage 4 ATSRaterAgent scores strictly (temp=0)',
+            tag: 'STAGE 4', level: 'processing', edge: 's4-llm', color: '#22d3ee',
+            nodes: { spa: 'success', api: 'success', s3: 'success', s2: 'success', s4: 'processing', llm: 'processing' },
+            metrics: { match: '84.5%', ats: '86.0' },
+            payload: { ats_score: 86, parsing_safety_score: 94, ats_breakdown: { formatting_and_structure: 92, keyword_context_match: 85, action_verbs_and_metrics: 81 } }
+          },
+          {
+            label: 'Gate Passed (ATS 86 >= 80 AND Match 84.5% >= 75%) — Job.latex_cv updated!',
+            tag: 'COMPLETED', level: 'success', edge: 'orch-db', color: '#10b981',
+            nodes: { orch: 'success', s4: 'success', llm: 'success', db: 'success', spa: 'success' },
+            metrics: { status: 'completed', ats: '86.0', match: '84.5%' },
+            payload: { meets_criteria: true, reason: 'Meets criteria: ATS >= 80 and Match >= 75', status: 'completed' }
+          }
+        ]
+      },
+      iteration: {
+        name: 'Concurrent Lock & Multi-Iteration Loop',
+        steps: [
+          {
+            label: 'Burst: User fires Run #2 while Run #1 is active — select_for_update() locks row',
+            tag: 'CONCURRENCY LOCK', level: 'error', edge: 'nginx-api', color: '#f43f5e',
+            nodes: { spa: 'processing', nginx: 'processing', api: 'error', db: 'processing' },
+            metrics: { status: 'cancelling #1', note: '1 stale run auto-cancelled' },
+            payload: { lock: 'User.objects.select_for_update()', cancelled_count: 1, new_run: 'run_002' }
+          },
+          {
+            label: 'Run #1 checks DB status and exits cleanly via ProcessCancelledException',
+            tag: 'CANCEL GUARD', level: 'paused', edge: 'orch-db', color: '#f59e0b',
+            nodes: { api: 'success', db: 'success', orch: 'paused' },
+            metrics: { status: 'running', note: 'run_001 exited cleanly' },
+            payload: { exception: 'ProcessCancelledException', preserved_status: 'cancelled', active_run: 'run_002' }
+          },
+          {
+            label: 'Run #2 finishes Phase 1 (Extract + 6x Match) and generates Iteration 1 prompt',
+            tag: 'ITERATION 1', level: 'processing', edge: 's1-s2', color: '#22d3ee',
+            nodes: { orch: 'processing', s1: 'success', s2: 'success', s3: 'paused', llm: 'success' },
+            metrics: { status: 'awaiting_manual_input', iteration: '1 / 5', match: '59.0%' },
+            payload: { iteration_count: 1, match_rate: 59.0, missing_high_impact: ['Redis', 'Kubernetes'] }
+          },
+          {
+            label: 'Iteration 1 submitted — ATSRaterAgent scores BELOW gate (ATS 71, Match 68)',
+            tag: 'GATE MISS', level: 'error', edge: 's4-llm', color: '#f43f5e',
+            nodes: { s3: 'success', s4: 'error', llm: 'processing' },
+            metrics: { status: 'running', ats: '71.0', match: '68.0%' },
+            payload: { ats_score: 71, match_rate: 68.0, meets_criteria: false, weak_points: ['Bullets lack metrics', 'Missing Redis caching context'] }
+          },
+          {
+            label: 'Feedback injected into Iteration 2 prompt — status paused for human refinement',
+            tag: 'FEEDBACK LOOP', level: 'paused', edge: 's4-s3', color: '#f59e0b',
+            nodes: { s4: 'paused', s3: 'paused', ext: 'paused', db: 'processing' },
+            metrics: { status: 'awaiting_manual_input', iteration: '2 / 5' },
+            payload: { manual_feedback: 'Inject weak_points + ats_breakdown into ITERATION_PROMPT_TEMPLATE', next_iteration: 2 }
+          },
+          {
+            label: 'Iteration 2 LaTeX submitted & re-evaluated via OpenRouter',
+            tag: 'ITERATION 2 EVAL', level: 'processing', edge: 'ext-spa', color: '#22d3ee',
+            nodes: { ext: 'success', spa: 'success', s2: 'success', s4: 'processing', llm: 'processing' },
+            metrics: { status: 'running', ats: '88.0', match: '82.0%' },
+            payload: { ats_score: 88, match_rate: 82.0, parsing_safety_score: 96, recruiter_appeal: 89 }
+          },
+          {
+            label: 'Convergence achieved on Iteration 2 (ATS 88 >= 80, Match 82% >= 75%)',
+            tag: 'COMPLETED', level: 'success', edge: 'orch-db', color: '#10b981',
+            nodes: { orch: 'success', s3: 'success', s4: 'success', llm: 'success', db: 'success' },
+            metrics: { status: 'completed', iteration: '2 / 5', ats: '88.0', match: '82.0%' },
+            payload: { status: 'completed', iterations_used: 2, job_latex_updated: true }
+          }
+        ]
+      },
+      recovery: {
+        name: 'Failure, JSON Repair & Stage Recovery',
+        steps: [
+          {
+            label: 'Stage 1: OpenRouter returns truncated JSON (missing closing braces)',
+            tag: 'TRUNCATED JSON', level: 'error', edge: 's1-llm', color: '#f43f5e',
+            nodes: { orch: 'processing', s1: 'error', llm: 'error' },
+            metrics: { status: 'running', note: 'OpenRouter payload cut off' },
+            payload: { raw_tail: '{"hard_skills":[{"skill":"Python","priority":10', open_braces: 2, open_brackets: 1 }
+          },
+          {
+            label: 'LLMService Strategy 6 (_complete_truncated_json) auto-repairs & parses JSON!',
+            tag: 'JSON REPAIR S6', level: 'success', edge: 's1-s2', color: '#10b981',
+            nodes: { s1: 'success', llm: 'success', s2: 'processing' },
+            metrics: { match: '79.0%', note: 'Strategy 6 repaired payload' },
+            payload: { strategy: 6, repaired: true, added_closers: '"}]}}', extracted_keywords: 24 }
+          },
+          {
+            label: 'Stages 2 & 3 succeed; user submits manual LaTeX for Stage 4 rating',
+            tag: 'PHASE 2 START', level: 'processing', edge: 's3-s4', color: '#22d3ee',
+            nodes: { s2: 'success', s3: 'success', s4: 'processing', ext: 'success' },
+            metrics: { status: 'running', iteration: '1 / 5', match: '79.0%' },
+            payload: { stage: 'ats_rating', status: 'running', preserved_stages: ['keyword_extraction', 'cv_matching', 'cv_update'] }
+          },
+          {
+            label: 'Stage 4: OpenRouter timeout across max_retries=3 — ProcessRun marked failed',
+            tag: 'FAILED (3/3)', level: 'error', edge: 's4-llm', color: '#f43f5e',
+            nodes: { s4: 'error', llm: 'error', orch: 'error', db: 'error' },
+            metrics: { status: 'failed', retries: '3 / 3', note: 'Stages 1-3 preserved in DB' },
+            payload: { error: 'requests.ReadTimeout after 3 retries', stage_status: { s1: 'completed', s2: 'completed', s3: 'completed', s4: 'failed' } }
+          },
+          {
+            label: 'User clicks Restart — POST /process-runs/{id}/restart/ triggers recovery',
+            tag: 'POST /restart/', level: 'paused', edge: 'nginx-api', color: '#f59e0b',
+            nodes: { spa: 'processing', nginx: 'processing', api: 'processing', orch: 'paused', db: 'processing' },
+            metrics: { status: 'running', note: 'Resuming from ats_rating only' },
+            payload: { restart_from_failure: true, identified_failed_stage: 'ats_rating', skipped_completed_stages: 3 }
+          },
+          {
+            label: 'Stage 4 re-runs cleanly — ATSRaterAgent returns valid strict JSON',
+            tag: 'RECOVERED', level: 'success', edge: 's4-llm', color: '#10b981',
+            nodes: { s4: 'success', llm: 'success', orch: 'success', db: 'success', spa: 'success' },
+            metrics: { status: 'completed', ats: '83.0', match: '79.0%', note: 'Zero wasted LLM calls on S1-S3' },
+            payload: { ats_score: 83, match_rate: 79.0, status: 'completed', recovered_without_rerun: ['s1', 's2', 's3'] }
+          }
+        ]
+      }
+    };
+
+    // DOM refs
+    const edgesLayer = document.getElementById('edgesLayer');
+    const packetsLayer = document.getElementById('packetsLayer');
+    const nodesLayer = document.getElementById('nodesLayer');
+    const logList = document.getElementById('logList');
+    const logCount = document.getElementById('logCount');
+    const stepText = document.getElementById('stepText');
+    const stepCounter = document.getElementById('stepCounter');
+    const progressFill = document.getElementById('progressFill');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const speedSelect = document.getElementById('speedSelect');
+
+    const mStatus = document.getElementById('mStatus');
+    const mScenarioName = document.getElementById('mScenarioName');
+    const mIteration = document.getElementById('mIteration');
+    const mAts = document.getElementById('mAts');
+    const mMatch = document.getElementById('mMatch');
+    const mRetries = document.getElementById('mRetries');
+    const mNote = document.getElementById('mNote');
+    const statusDot = document.getElementById('statusDot');
+
+    const edgeEls = {};
+    const nodeEls = {};
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function initDiagram() {
+      EDGES.forEach(e => {
+        const path = createSvgEl('path', {
+          id: `edge-${e.id}`,
+          d: e.d,
+          class: `edge-path${e.dashed ? ' dashed' : ''}`,
+          'marker-end': 'url(#arrow)'
+        });
+        edgesLayer.appendChild(path);
+        edgeEls[e.id] = path;
+      });
+
+      NODES.forEach(n => {
+        const g = createSvgEl('g', { transform: `translate(${n.x}, ${n.y})` });
+        const rect = createSvgEl('rect', {
+          width: n.w, height: n.h, rx: 10,
+          fill: STATE_STYLE.idle.fill,
+          stroke: STATE_STYLE.idle.stroke,
+          'stroke-width': 1.6,
+          class: 'node-rect'
+        });
+        const pill = createSvgEl('rect', {
+          x: n.w - 72, y: 7, width: 64, height: 15, rx: 7.5,
+          fill: 'rgba(100,116,139,0.2)'
+        });
+        const pillText = createSvgEl('text', {
+          x: n.w - 40, y: 17.5, fill: '#94a3b8',
+          'font-size': 8.2, 'font-weight': 700, 'text-anchor': 'middle',
+          'font-family': 'ui-monospace, monospace'
+        });
+        pillText.textContent = 'IDLE';
+
+        const title = createSvgEl('text', {
+          x: 11, y: 36, fill: '#f1f5f9',
+          'font-size': 11.8, 'font-weight': 700
+        });
+        title.textContent = n.title;
+
+        const sub = createSvgEl('text', {
+          x: 11, y: 52, fill: '#94a3b8',
+          'font-size': 9.4, 'font-family': 'ui-monospace, monospace'
+        });
+        sub.textContent = n.sub;
+
+        g.append(rect, pill, pillText, title, sub);
+        nodesLayer.appendChild(g);
+        nodeEls[n.id] = { rect, pill, pillText };
+      });
+    }
+
+    // Simulation state
+    let currentScenario = 'standard';
+    let stepIndex = -1;
+    let isPlaying = false;
+    let speed = 1;
+    let activePacket = null;
+    let stepTimer = null;
+    let rafId = null;
+
+    function setNodeState(id, state) {
+      const el = nodeEls[id];
+      const st = STATE_STYLE[state] || STATE_STYLE.idle;
+      if (!el) return;
+      el.rect.setAttribute('stroke', st.stroke);
+      el.rect.setAttribute('fill', st.fill);
+      el.rect.setAttribute('filter', state === 'idle' ? 'none' : 'url(#glow)');
+      el.pill.setAttribute('fill', st.badge + '33');
+      el.pillText.setAttribute('fill', st.text);
+      el.pillText.textContent = st.label;
+    }
+
+    function clearActiveEdges() {
+      Object.values(edgeEls).forEach(p => {
+        p.classList.remove('active', 'active-error', 'active-paused', 'active-success');
+        p.setAttribute('marker-end', 'url(#arrow)');
+      });
+    }
+
+    function highlightEdge(edgeId, level) {
+      clearActiveEdges();
+      const p = edgeEls[edgeId];
+      if (!p) return;
+      if (level === 'error') { p.classList.add('active-error'); p.setAttribute('marker-end', 'url(#arrowRose)'); }
+      else if (level === 'paused') { p.classList.add('active-paused'); p.setAttribute('marker-end', 'url(#arrowAmber)'); }
+      else if (level === 'success') { p.classList.add('active-success'); p.setAttribute('marker-end', 'url(#arrowGreen)'); }
+      else { p.classList.add('active'); p.setAttribute('marker-end', 'url(#arrowCyan)'); }
+    }
+
+    function launchPacket(edgeId, color) {
+      packetsLayer.innerHTML = '';
+      const path = edgeEls[edgeId];
+      if (!path) return;
+      const total = path.getTotalLength();
+      const dot = createSvgEl('circle', { r: 6, fill: color, filter: 'url(#glow)' });
+      const halo = createSvgEl('circle', { r: 11, fill: color, opacity: 0.25 });
+      packetsLayer.append(halo, dot);
+      activePacket = { path, total, dot, halo, elapsed: 0, duration: 950 / speed };
+    }
+
+    function animatePackets(ts) {
+      if (!animatePackets.last) animatePackets.last = ts;
+      const dt = Math.min(64, ts - animatePackets.last);
+      animatePackets.last = ts;
+
+      if (activePacket && isPlaying) {
+        activePacket.elapsed += dt;
+        const t = Math.min(1, activePacket.elapsed / activePacket.duration);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const pt = activePacket.path.getPointAtLength(eased * activePacket.total);
+        activePacket.dot.setAttribute('cx', pt.x);
+        activePacket.dot.setAttribute('cy', pt.y);
+        activePacket.halo.setAttribute('cx', pt.x);
+        activePacket.halo.setAttribute('cy', pt.y);
+        if (t >= 1) activePacket = null;
+      } else if (activePacket && !isPlaying && activePacket.elapsed === 0) {
+        const pt = activePacket.path.getPointAtLength(activePacket.total * 0.5);
+        activePacket.dot.setAttribute('cx', pt.x);
+        activePacket.dot.setAttribute('cy', pt.y);
+        activePacket.halo.setAttribute('cx', pt.x);
+        activePacket.halo.setAttribute('cy', pt.y);
+      }
+      rafId = requestAnimationFrame(animatePackets);
+    }
+
+    function statusColor(s) {
+      if (s === 'completed') return '#10b981';
+      if (s === 'awaiting_manual_input') return '#f59e0b';
+      if (s === 'failed' || s.startsWith('cancel')) return '#f43f5e';
+      if (s === 'running' || s === 'creating') return '#22d3ee';
+      return '#64748b';
+    }
+
+    function appendLog(step, idx) {
+      if (idx === 0) logList.innerHTML = '';
+      const entry = document.createElement('div');
+      entry.className = `log-entry level-${step.level}`;
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 8);
+      entry.innerHTML = `
+        <div class="log-meta">
+          <span class="log-tag">${step.tag}</span>
+          <span class="log-time">${time}</span>
+        </div>
+        <div class="log-msg">${step.label}</div>
+        <pre class="log-payload">${JSON.stringify(step.payload, null, 2)}</pre>
+      `;
+      logList.prepend(entry);
+      logCount.textContent = `${idx + 1} event${idx === 0 ? '' : 's'}`;
+    }
+
+    function applyStep(idx) {
+      const scenario = SCENARIOS[currentScenario];
+      const step = scenario.steps[idx];
+      if (!step) return;
+
+      if (step.nodes) {
+        Object.entries(step.nodes).forEach(([nid, st]) => setNodeState(nid, st));
+      }
+      highlightEdge(step.edge, step.level);
+      launchPacket(step.edge, step.color);
+      appendLog(step, idx);
+
+      if (step.metrics) {
+        if (step.metrics.status !== undefined) {
+          mStatus.textContent = step.metrics.status;
+          statusDot.style.background = statusColor(step.metrics.status);
+        }
+        if (step.metrics.iteration !== undefined) mIteration.textContent = step.metrics.iteration;
+        if (step.metrics.ats !== undefined) mAts.textContent = step.metrics.ats;
+        if (step.metrics.match !== undefined) mMatch.textContent = step.metrics.match;
+        if (step.metrics.retries !== undefined) mRetries.textContent = step.metrics.retries;
+        if (step.metrics.note !== undefined) mNote.textContent = step.metrics.note;
+      }
+
+      stepText.innerHTML = `<strong>${step.tag}</strong> — ${step.label}`;
+      stepCounter.textContent = `${idx + 1} / ${scenario.steps.length}`;
+      progressFill.style.width = `${Math.round(((idx + 1) / scenario.steps.length) * 100)}%`;
+    }
+
+    function advance() {
+      const steps = SCENARIOS[currentScenario].steps;
+      if (stepIndex + 1 >= steps.length) {
+        stopPlayback();
+        return;
+      }
+      stepIndex += 1;
+      applyStep(stepIndex);
+    }
+
+    function scheduleNext() {
+      clearTimeout(stepTimer);
+      const steps = SCENARIOS[currentScenario].steps;
+      if (!isPlaying) return;
+      if (stepIndex + 1 >= steps.length) {
+        stopPlayback();
+        return;
+      }
+      stepTimer = setTimeout(() => {
+        advance();
+        scheduleNext();
+      }, 1750 / speed);
+    }
+
+    function startPlayback() {
+      const steps = SCENARIOS[currentScenario].steps;
+      if (stepIndex + 1 >= steps.length) resetSimulation();
+      isPlaying = true;
+      playPauseBtn.textContent = '⏸ Pause';
+      if (stepIndex === -1) advance();
+      scheduleNext();
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearTimeout(stepTimer);
+      playPauseBtn.textContent = '▶ Play';
+    }
+
+    function resetSimulation() {
+      stopPlayback();
+      stepIndex = -1;
+      activePacket = null;
+      packetsLayer.innerHTML = '';
+      clearActiveEdges();
+      NODES.forEach(n => setNodeState(n.id, 'idle'));
+      const sc = SCENARIOS[currentScenario];
+      mScenarioName.textContent = sc.name;
+      mStatus.textContent = 'idle';
+      statusDot.style.background = '#64748b';
+      mIteration.textContent = '0 / 5';
+      mAts.textContent = '—';
+      mMatch.textContent = '—';
+      mRetries.textContent = '0 / 3';
+      mNote.textContent = '1 active run per user';
+      stepText.innerHTML = `Scenario ready: <strong>${sc.name}</strong>. Click <strong>Play</strong> or <strong>Step →</strong>.`;
+      stepCounter.textContent = `0 / ${sc.steps.length}`;
+      progressFill.style.width = '0%';
+      logList.innerHTML = '<div class="log-empty">No events yet. Press Play to watch packets traverse Nginx, Django/DRF, OrchestratorAgent, SQLite, and OpenRouter.</div>';
+      logCount.textContent = '0 events';
+    }
+
+    // Events
+    playPauseBtn.addEventListener('click', () => (isPlaying ? stopPlayback() : startPlayback()));
+    stepBtn.addEventListener('click', () => { stopPlayback(); advance(); });
+    resetBtn.addEventListener('click', resetSimulation);
+    speedSelect.addEventListener('change', (e) => {
+      speed = parseFloat(e.target.value) || 1;
+      if (isPlaying) scheduleNext();
+    });
+
+    document.querySelectorAll('.scenario').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scenario').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentScenario = btn.dataset.scenario;
+        resetSimulation();
+      });
+    });
+
+    initDiagram();
+    resetSimulation();
+    rafId = requestAnimationFrame(animatePackets);
+  </script>
+</body>
+</html>

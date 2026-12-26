@@ -1,0 +1,43 @@
+{
+  "githubDescription": "Multi-agent LaTeX CV optimizer built with Django 6, React 19, and OpenRouter BYOK using hybrid fuzzy matching and human-in-the-loop ATS refinement.",
+  "githubTopics": [
+    "django",
+    "react",
+    "typescript",
+    "multi-agent",
+    "ats-optimization",
+    "latex",
+    "openrouter",
+    "human-in-the-loop",
+    "fuzzy-matching",
+    "docker"
+  ],
+  "title": "ATS Agentic — Multi-Agent LaTeX CV Optimizer",
+  "tagline": "Human-in-the-loop multi-agent pipeline that aligns LaTeX resumes to job descriptions without fabricating experience.",
+  "problem": "Generic LLM resume rewriters hallucinate unverified tools and break LaTeX syntax, while naive keyword counters miss context, synonyms, and ATS parsing traps like multi-column layouts.",
+  "solution": "A four-stage orchestrated pipeline combining deterministic fuzzy/synonym matching with specialized LLM evaluation agents, a strict 'Skill Translation' prompt pause-and-resume loop, LaTeX structural validation, and harsh zero-temperature ATS scoring until criteria (ATS >= 80, Match >= 75) converge.",
+  "architectureHighlights": [
+    "Per-user atomic locking via transaction.atomic() and select_for_update() enforces one active ProcessRun per user while auto-cancelling stale runs.",
+    "6-sub-agent CVMatcherAgent blends deterministic fuzzywuzzy/Levenshtein, synonym, quantification, and false-positive filtering with LLM section, evaluation, prioritization, gap, and synthesis agents.",
+    "7-strategy JSON recovery engine in LLMService repairs markdown-wrapped and truncated LLM responses before retrying or failing a stage.",
+    "Cooperative cancellation (ProcessCancelledException) and stage-level restart_from_failure() preserve completed stage results across recoveries.",
+    "Human-in-the-loop CVUpdaterAgent enforces Skill Translation framing and validates \\begin{document}/\\end{document} and balanced braces prior to resuming Phase 2.",
+    "BYOK OpenRouter configuration per user profile with SimpleJWT authentication, refresh-token rotation, and logout blacklisting."
+  ],
+  "techStack": [
+    "Python 3.12",
+    "Django 6.0.4",
+    "Django REST Framework 3.17.1",
+    "SimpleJWT 5.5.0",
+    "fuzzywuzzy + python-Levenshtein",
+    "OpenRouter API (BYOK)",
+    "SQLite",
+    "React 19.2",
+    "TypeScript 6.0",
+    "Vite 8.0",
+    "Axios",
+    "React Router 7",
+    "Docker Compose",
+    "Nginx"
+  ]
+}

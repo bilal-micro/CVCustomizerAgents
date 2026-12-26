@@ -1,481 +1,263 @@
-# ATS Agentic System
-
-An intelligent CV optimization platform that uses AI agents to analyze, enhance, and iteratively improve resumes for maximum ATS (Applicant Tracking System) compatibility and recruiter appeal.
-
-![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
-![React](https://img.shields.io/badge/React-18+-61DAFB.svg)
-![Django](https://img.shields.io/badge/Django-4.2+-092E20.svg)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
-
-## 🚀 Features
-
-- **Intelligent Keyword Extraction**: Automatically extracts and prioritizes keywords from job descriptions
-- **CV-Job Matching**: Analyzes your CV against job requirements with detailed feedback
-- **ATS Scoring**: Rates your CV against ATS parsing and ranking standards
-- **Iterative Optimization**: Up to 3 iterations of AI-powered CV improvement
-- **Multi-Agent Architecture**: Specialized AI agents for different analysis tasks
-- **Real-time Progress Tracking**: Visual tracking of optimization process
-- **Flexible LLM Integration**: Works with Ollama and external LLM services
-
-## 🛠️ Tech Stack
-
-### Backend
-- **Python 3.8+**: Core language
-- **Django 4.2+**: Web framework
-- **Django REST Framework**: API layer
-- **SQLite**: Default database (configurable)
-- **Ollama**: Local LLM with llama3.1 model
-
-### Frontend
-- **React 19**: UI framework
-- **TypeScript**: Type safety
-- **Vite**: Build tool and dev server
-- **Axios**: HTTP client
-- **React Router**: Client-side routing
-
-## 📋 Prerequisites
-
-Before you begin, ensure you have the following installed:
-
-- Python 3.8 or higher
-- Node.js 16 or higher
-- Ollama (with llama3.1 model installed)
-- Git
-
-## 🚦 Quick Start
-
-### 1. Clone the Repository
-
-```bash
-git clone <your-repository-url>
-cd ATS-Agentic
-```
-
-### 2. Backend Setup
-
-```bash
-# Navigate to backend directory
-cd backend
-
-# Create virtual environment
-python -m venv venv
-
-# Activate virtual environment
-# On Linux/Mac:
-source venv/bin/activate
-# On Windows:
-venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run migrations
-python manage.py migrate
-
-# Create superuser (optional, for admin panel)
-python manage.py createsuperuser
-
-# Start Django development server
-python manage.py runserver
-```
-
-The backend will be available at `http://localhost:8000`
-
-### 3. Frontend Setup
-
-```bash
-# Open a new terminal and navigate to frontend directory
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-The frontend will be available at `http://localhost:5173`
-
-### 4. Start Ollama
-
-```bash
-# In a third terminal
-ollama run llama3.1
-```
-
-## 🐳 Docker Deployment
-
-### Prerequisites
-
-Before running with Docker, ensure you have the following installed:
-
-- Docker (version 20.10 or higher)
-- Docker Compose (version 2.0 or higher)
-- Ollama (with llama3.1 model installed) running on your host machine
-
-### Quick Start with Docker Compose
-
-This is the recommended method for running the entire application stack.
-
-#### 1. Clone and Configure
-
-```bash
-# Clone the repository
-git clone <your-repository-url>
-cd ATS-Agentic
-
-# Copy environment variables template
-cp .env.example .env
-
-# Edit .env file with your configuration (optional for development)
-nano .env
-```
-
-#### 2. Start Ollama
-
-Make sure Ollama is running on your host machine:
-
-```bash
-# In a separate terminal, start Ollama with llama3.1
-ollama run llama3.1
-```
-
-**Important**: The backend container connects to Ollama via `http://host.docker.internal:11434`. This works on:
-- Docker Desktop (Windows/Mac): Supported out of the box
-- Linux: Requires Docker 20.10+ with `--add-host=host.docker.internal:host-gateway` flag
-
-For Linux, you may need to update the docker-compose.yml backend service:
-
-```yaml
-services:
-  backend:
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-```
-
-#### 3. Build and Start Services
-
-```bash
-# Build and start all services
-docker-compose up --build
-
-# Or run in detached mode
-docker-compose up -d --build
-```
-
-This will start three services:
-- **Frontend**: React application on `http://localhost:3000`
-- **Backend**: Django API on `http://localhost:8000`
-- **Database**: PostgreSQL on `localhost:5432`
-
-#### 4. Verify Services
-
-Check that all services are running:
-
-```bash
-# View running containers
-docker-compose ps
-
-# View logs for all services
-docker-compose logs -f
-
-# View logs for specific service
-docker-compose logs -f backend
-docker-compose logs -f frontend
-```
-
-#### 5. Access the Application
-
-Open your browser and navigate to:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **API Documentation**: http://localhost:8000/admin/ (after creating superuser)
-
-### Docker Commands Reference
-
-```bash
-# Start all services
-docker-compose up -d
-
-# Stop all services
-docker-compose down
-
-# Stop and remove volumes (including database)
-docker-compose down -v
-
-# Rebuild specific service
-docker-compose build backend
-docker-compose build frontend
-
-# View logs
-docker-compose logs -f [service_name]
-
-# Execute commands in containers
-docker-compose exec backend python manage.py shell
-docker-compose exec backend python manage.py migrate
-docker-compose exec backend python manage.py createsuperuser
-
-# Restart services
-docker-compose restart [service_name]
-
-# Check resource usage
-docker stats
-```
-
-### Development with Docker
-
-For development, you can mount local directories to enable live reloading:
-
-```bash
-# The docker-compose.yml already includes volume mounts
-# Changes to backend/ and frontend/ directories will be reflected in containers
-```
-
-Backend development server supports auto-reload when mounted as a volume.
-
-### Production Considerations
-
-For production deployment, consider:
-
-1. **Use production-ready database**: The current setup uses PostgreSQL in a container
-2. **Enable HTTPS**: Use a reverse proxy (nginx/traefik) with SSL certificates
-3. **Environment variables**: Set `DEBUG=False` and use a strong `SECRET_KEY`
-4. **Static files**: Configure Django to serve static files via nginx
-5. **Health checks**: Ensure all health checks pass before routing traffic
-6. **Resource limits**: Set appropriate memory and CPU limits in docker-compose.yml
-7. **Logging**: Configure centralized logging (ELK stack, CloudWatch, etc.)
-
-### Troubleshooting Docker Issues
-
-**Container fails to start**
-```bash
-# Check logs
-docker-compose logs [service_name]
-
-# Rebuild from scratch
-docker-compose down -v
-docker-compose up --build
-```
-
-**Cannot connect to Ollama**
-- Ensure Ollama is running on host: `ollama run llama3.1`
-- Check backend container can reach host.docker.internal
-- On Linux, add extra_hosts configuration (see above)
-
-**Port conflicts**
-- Change port mappings in docker-compose.yml if ports 3000, 8000, or 5432 are in use
-- Example: change `"3000:80"` to `"8080:80"` for frontend
-
-**Database connection errors**
-- Check PostgreSQL container is running: `docker-compose ps db`
-- Verify database credentials in .env file
-- Try restarting: `docker-compose restart db`
-
-### Docker Architecture
-
-```
-┌─────────────┐         ┌─────────────┐
-│   Browser   │────────▶│   Frontend  │
-│  (Port 80)  │         │   (nginx)   │
-└─────────────┘         └──────┬──────┘
-                              │
-                              ▼
-                       ┌─────────────┐
-                       │   Backend   │
-                       │  (Django)   │
-                       └──────┬──────┘
-                              │
-                              ▼
-                       ┌─────────────┐         ┌─────────────┐
-                       │  Database   │◀────────│   Ollama    │
-                       │ (Postgres)  │         │  (External) │
-                       └─────────────┘         └─────────────┘
-```
-
-All containers communicate via the `ats-network` bridge network. The frontend proxies API requests to the backend, which connects to both the database and the external Ollama service.
-
-## 📁 Project Structure
-
-```
-ATS-Agentic/
-├── backend/                 # Django backend application
-│   ├── ats_app/            # Main Django app
-│   │   ├── agents/         # AI agent implementations
-│   │   │   ├── keyword_extractor.py
-│   │   │   ├── keyword_matcher.py
-│   │   │   ├── cv_matcher.py
-│   │   │   ├── cv_updater.py
-│   │   │   ├── ats_rater.py
-│   │   │   ├── match_evaluator.py
-│   │   │   └── orchestrator.py
-│   │   ├── models.py       # Database models
-│   │   ├── serializers.py  # DRF serializers
-│   │   ├── views.py        # API endpoints
-│   │   └── services/       # Utility services
-│   ├── ats_project/        # Django project settings
-│   └── manage.py
-│
-├── frontend/                # React frontend application
-│   ├── src/
-│   │   ├── api/           # API client
-│   │   ├── components/    # React components
-│   │   ├── pages/         # Page components
-│   │   └── types/         # TypeScript types
-│   ├── package.json
-│   └── vite.config.ts
-│
-├── docs/                   # Comprehensive documentation
-│   ├── README.md          # Main documentation index
-│   ├── ARCHITECTURE.md    # System architecture
-│   ├── WORKFLOW.md        # Workflow documentation
-│   ├── API.md             # API reference
-│   ├── AGENTS.md          # Agent documentation
-│   ├── DATA_MODELS.md     # Data models
-│   ├── USER_GUIDE.md      # User guide
-│   ├── DEVELOPER_GUIDE.md # Developer guide
-│   └── diagrams/          # Architecture diagrams
-│
-└── README.md              # This file
-```
-
-## 🔄 How It Works
-
-### Two-Phase Process
-
-#### Phase 1: Initial Analysis (One-time)
-1. Extract prioritized keywords from job requirements
-2. Match your CV against those keywords
-3. Calculate initial match rate and ATS score
-
-#### Phase 2: Iterative Optimization (Max 3 iterations)
-For each iteration:
-1. Generate an optimization prompt for an external LLM
-2. Use the prompt with your preferred LLM service
-3. Submit the updated CV back to the system
-4. Re-match and re-rate the CV
-5. Evaluate results and continue or finish
-
-### Agent Pipeline
-
-```
-KeywordExtractor → CVMatcher → CVUpdater → ATSRater
-                      ↓
-              EnhancedKeywordMatcher
-              SectionAnalyzer
-              MatchEvaluator
-              AnalysisSynthesizer
-```
-
-## 📚 Documentation
-
-For detailed information, please refer to the documentation in the `/docs` directory:
-
-- [Getting Started Guide](docs/README.md)
-- [System Architecture](docs/ARCHITECTURE.md)
-- [Workflow Documentation](docs/WORKFLOW.md)
-- [API Reference](docs/API.md)
-- [Agent Documentation](docs/AGENTS.md)
-- [Data Models](docs/DATA_MODELS.md)
-- [User Guide](docs/USER_GUIDE.md)
-- [Developer Guide](docs/DEVELOPER_GUIDE.md)
-
-## ⚙️ Configuration
-
-### Backend Configuration
-
-Edit `backend/ats_project/settings.py` to configure:
-
-- Database settings
-- CORS settings
-- Debug mode
-- Allowed hosts
-- Ollama endpoint
-
-### Frontend Configuration
-
-Edit `frontend/src/api/index.ts` to configure:
-
-- API base URL
-- Request/response interceptors
-
-### Environment Variables
-
-Create a `.env` file in the backend directory:
-
-```env
-DEBUG=True
-SECRET_KEY=your-secret-key-here
-OLLAMA_HOST=http://localhost:11434
-```
-
-## 🧪 Testing
-
-### Backend Tests
-
-```bash
-cd backend
-python manage.py test
-```
-
-### Frontend Tests
-
-```bash
-cd frontend
-npm test
-```
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**Process stuck in "running" state**
-- Check backend logs for errors
-- Ensure Ollama is running with llama3.1 model
-- Verify database connection
-
-**Low match rate**
-- Ensure job description is detailed
-- Check CV formatting and structure
-- Verify LaTeX CV is properly formatted
-
-**External LLM generates invalid LaTeX**
-- Validate LaTeX before submitting
-- Use high-quality LLM services
-- Check for syntax errors
-
-## 📊 Success Criteria
-
-The system considers a CV optimized when:
-- **ATS Score ≥ 80%**: Meets ATS parsing and ranking standards
-- **Match Rate ≥ 75%**: Sufficient keyword coverage and alignment
-- **Recruiter Appeal ≥ 75%**: Strong human-readable appeal
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👤 Author
-
-**Belal Hassan** - [belal-hassan.com](https://belal-hassan.com)
-
-## 🙏 Acknowledgments
-
-- Built with [Django](https://www.djangoproject.com/)
-- Frontend powered by [React](https://reactjs.org/)
-- AI integration using [Ollama](https://ollama.com/)
-- Icons and visual assets from various open sources
+# ATS Agentic (`CVCustomizerAgents`)
+
+**A human-in-the-loop, multi-agent LaTeX CV optimization platform that extracts prioritized ATS keywords, performs hybrid fuzzy + LLM gap analysis, and iteratively refines resumes using Skill Translation prompts until strict scoring gates pass.**
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-6.0.4-092E20?logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/DRF-3.17.1-A30000)
+![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?logo=vite&logoColor=white)
+![OpenRouter](https://img.shields.io/badge/LLM-OpenRouter%20BYOK-6366F1)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose%20%2B%20Nginx-2496ED?logo=docker&logoColor=white)
 
 ---
 
-**Version**: 1.0.0  
-**Last Updated**: April 30, 2026
+## The Problem & Architectural Approach
+
+Blindly passing a resume to an LLM and asking it to *"rewrite for this job"* produces two common failures:
+1. **Fabricated experience** — models invent tools, metrics, or credentials the candidate never had.
+2. **Broken ATS parsing & LaTeX** — unescaped symbols, unbalanced braces, and keyword-stuffed lists cause LaTeX compilation failures and poor ATS ranking.
+
+### Key Architectural Decisions & Trade-offs
+
+| Decision | Implementation | Trade-off |
+|---|---|---|
+| **Human-in-the-Loop (HITL) Skill Translation** | At Stage 3 (`cv_update`), the system generates a strict, truth-bound prompt mapping missing tools to foundational skills, pauses in `awaiting_manual_input`, and lets the user run it in any frontier LLM before validating submitted LaTeX (`\begin{document}`, `\end{document}`, balanced braces). | Adds one manual copy/paste step per iteration, but eliminates hallucinated claims and decouples the heavy rewriting step from API token costs. |
+| **Hybrid Deterministic + LLM Matching** | `EnhancedKeywordMatcherAgent` runs deterministic case-insensitive matching, synonym maps, quantification regexes, and `fuzzywuzzy` (`python-Levenshtein`) filtering before invoking LLM agents for section relevance, evaluation, prioritization, and gap synthesis. | Slightly more code than a single LLM prompt, but cuts LLM hallucination of missing/present keywords and gives exact line-number locations in LaTeX. |
+| **BYOK (Bring Your Own Key) Multi-Model Routing** | Users store their own OpenRouter API key and preferred model in `UserProfile`; `OrchestratorAgent` fails fast if either is missing. | Zero operator LLM bill and model freedom per user; requires encrypting stored keys before public multi-tenant hosting (see [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md)). |
+| **Background Threads + DB-Backed State** | `JobViewSet.run_process()` spawns daemon `threading.Thread` workers with `select_for_update()` locking and cooperative DB status polling (`ProcessCancelledException`). | Zero external broker (Redis/Celery) needed for lightweight deployment; best suited for single-instance WSGI/dev deployments rather than multi-node worker fleets. |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser / User"]
+    Nginx["Nginx Reverse Proxy\n(/cv-ats/*)"]
+    SPA["React 19 + TS SPA\n(Vite 8, Axios, 3s Poll)"]
+    API["Django 6 + DRF API\n(SimpleJWT Auth + Lock)"]
+    Orch["OrchestratorAgent\n(Daemon Thread)"]
+    SQLite[("SQLite DB\nUserProfile / Job\nProcessRun / StageResult")]
+    OpenRouter["OpenRouter API\n(/chat/completions)"]
+    ExtLLM["External LLM\n(User HITL LaTeX Edit)"]
+
+    Browser --> Nginx
+    Nginx -->|Static SPA| SPA
+    SPA -->|/cv-ats/api/*| Nginx
+    Nginx -->|Proxy| API
+    API <--> SQLite
+    API -->|Spawn Thread| Orch
+    Orch <--> SQLite
+    Orch -->|Stages 1, 2, 4| OpenRouter
+    Orch -->|Stage 3: Pause & Prompt| SQLite
+    Browser -.->|Copy Prompt / Paste LaTeX| ExtLLM
+    ExtLLM -.->|Manual LaTeX| Browser
+```
+
+## Core Workflow Sequence (Happy Path + Error & Recovery Paths)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant SPA as React SPA (/cv-ats)
+    participant API as Django/DRF API
+    participant DB as SQLite DB
+    participant Orch as OrchestratorAgent
+    participant LLM as LLMService (OpenRouter)
+
+    User->>SPA: Submit Job + LaTeX CV + Additional Skills
+    SPA->>API: POST /cv-ats/api/jobs/
+    API->>DB: Save Job (user-scoped)
+    SPA->>API: POST /cv-ats/api/jobs/{id}/run_process/
+    API->>DB: transaction.atomic + select_for_update(User)\nCancel active ProcessRuns -> create ProcessRun(pending)
+    API-->>SPA: 201 Created (daemon thread spawned)
+
+    par Phase 1: Initial Analysis
+        Orch->>LLM: Stage 1: KeywordExtractorAgent.run()
+        alt Truncated or wrapped JSON
+            LLM->>LLM: 7-strategy JSON repair (_complete_truncated_json)
+        end
+        Orch->>DB: Save StageResult(keyword_extraction)
+        Orch->>Orch: _check_if_cancelled() -> ProcessCancelledException if cancelled
+        Orch->>Orch: Stage 2: CVMatcherAgent (6 sub-agents:\nFuzzy + Section + Evaluator + Prioritizer + Gap + Synthesizer)
+        Orch->>DB: Save StageResult(cv_matching)
+    and Polling Loop (every 3s)
+        SPA->>API: GET /cv-ats/api/process-runs/{id}/
+        API-->>SPA: Stage progress & status
+    end
+
+    Orch->>Orch: Stage 3: CVUpdaterAgent.generate_prompt()
+    Orch->>DB: Save prompt, set status = awaiting_manual_input
+
+    User->>SPA: Copy prompt -> run in External LLM -> paste LaTeX
+    SPA->>API: POST /cv-ats/api/process-runs/{id}/submit_manual_latex/
+    API->>API: Validate \begin{document}, \end{document}, balanced braces
+    API-->>SPA: 200 OK (resume thread spawned)
+
+    Orch->>Orch: Phase 2: Re-run CVMatcherAgent on new LaTeX
+    Orch->>LLM: Stage 4: ATSRaterAgent.run(temperature=0)
+    alt Evaluation Gate: ATS >= 80 AND Match >= 75
+        Orch->>DB: Save updated Job.latex_cv & status = completed
+    else Needs Improvement & iteration < max_iterations (default 5)
+        Orch->>DB: Inject feedback into next prompt -> awaiting_manual_input
+    else Stage Failure after max_retries (default 3)
+        Orch->>DB: Mark failed stage & ProcessRun(failed)
+        User->>SPA: Click Restart (or Force Complete)
+        SPA->>API: POST /cv-ats/api/process-runs/{id}/restart/
+        API->>Orch: restart_from_failure() (preserves completed stages)
+    end
+```
+
+---
+
+## Engineering Highlights
+
+1. **Atomic Single-Active-Run Concurrency Lock** — `JobViewSet.run_process()` (`backend/ats_app/views.py`) wraps run creation in `transaction.atomic()` with `User.objects.select_for_update()`, automatically cancelling any existing `pending`, `running`, or `awaiting_manual_input` process for that user so concurrent jobs never collide.
+2. **Cooperative Cancellation & Stage-Level Recovery** — `OrchestratorAgent` (`backend/ats_app/agents/orchestrator.py`) polls fresh DB status between stages and raises `ProcessCancelledException` to halt cleanly without overwriting `cancelled` state. If a stage fails after `max_retries`, `restart_from_failure()` resets only the failed and downstream stages, preserving completed work.
+3. **6-Sub-Agent Matching Pipeline with Deterministic Filtering** — `CVMatcherAgent` (`backend/ats_app/agents/cv_matcher.py`) coordinates a deterministic `EnhancedKeywordMatcherAgent` (`backend/ats_app/agents/keyword_matcher.py` — case-insensitive search, `SKILL_SYNONYMS`, quantification regexes, `fuzzywuzzy` matching with `SIMILARITY_THRESHOLD=85`, and `FALSE_POSITIVE_PATTERNS` filtering) alongside `SectionAnalyzerAgent`, `MatchEvaluatorAgent`, `KeywordPrioritizerAgent`, `KeywordGapAnalyzerAgent`, and `AnalysisSynthesizerAgent`.
+4. **7-Strategy Truncated-JSON Recovery** — `LLMService.generate_json()` (`backend/ats_app/services/llm_service.py`) chains 7 progressive parsing strategies (direct parse, brace slicing, markdown fence extraction, naive bracket closing, sanitization hook, truncation detection/completion, and string-aware brace/bracket balancing) to recover usable dicts from noisy or truncated LLM responses.
+5. **Truth-Bound "Skill Translation" & Strict LaTeX Validation** — `CVUpdaterAgent` (`backend/ats_app/agents/cv_updater.py`) enforces mapping missing tools to foundational experience (plus optional `additional_skills`), and `ManualLatexSubmissionSerializer` + `validate_manual_latex()` reject empty payloads, missing document boundaries, or unbalanced braces before resuming the pipeline.
+6. **Harsh, Deterministic ATS Scoring & JWT Lifecycle** — `ATSRaterAgent` (`backend/ats_app/agents/ats_rater.py`) runs at `temperature=0` penalizing multi-column LaTeX traps (`minipage`/`tabular`), fluff, and weak verbs. Auth (`backend/ats_app/authentication.py`) uses `SimpleJWT` with 1-hour access tokens, 7-day rotating refresh tokens, and token blacklisting on logout.
+
+---
+
+## Annotated Directory Structure
+
+```text
+CVCustomizerAgents/
+├── backend/
+│   ├── ats_app/
+│   │   ├── agents/
+│   │   │   ├── orchestrator.py           # 4-stage lifecycle, HITL pause/resume, cancel & restart
+│   │   │   ├── keyword_extractor.py      # Prioritized JD keyword extraction (1-10 scale)
+│   │   │   ├── keyword_matcher.py        # Deterministic fuzzy, synonym, quantification matcher
+│   │   │   ├── cv_matcher.py             # 6-sub-agent matching coordinator + section/synthesizer
+│   │   │   ├── match_evaluator.py        # Weighted match_rate, strengths & weaknesses
+│   │   │   ├── keyword_prioritizer.py    # Critical gap & optimization priority planner
+│   │   │   ├── keyword_gap_analyzer.py   # Section gap & immediate/short/long-term action plan
+│   │   │   ├── cv_updater.py             # Skill Translation prompt builder + LaTeX validator
+│   │   │   └── ats_rater.py              # Strict ATS scorer (temp=0) & criteria gate (>=80/>=75)
+│   │   ├── services/
+│   │   │   └── llm_service.py            # OpenRouter client + 7-strategy JSON recovery engine
+│   │   ├── authentication.py             # Register, login, logout (blacklist), profile, password
+│   │   ├── models.py                     # UserProfile, Job, ProcessRun, StageResult
+│   │   ├── serializers.py                # DRF serializers + API key & LaTeX validators
+│   │   ├── views.py                      # ViewSets, async thread spawners, lock/HITL actions
+│   │   ├── urls.py                       # /api/auth/* and DRF router endpoints
+│   │   └── admin.py                      # Django Admin with inline stages & has_api_key flag
+│   ├── ats_project/
+│   │   ├── settings.py                   # Django 6, SimpleJWT, OpenRouter & subpath (/cv-ats) config
+│   │   └── urls.py                       # Root URL conf (/admin/, /api/)
+│   ├── Dockerfile                        # Python 3.12-slim backend container
+│   ├── manage.py
+│   └── requirements.txt                  # Django 6.0.4, DRF, SimpleJWT, requests, fuzzywuzzy
+├── frontend/
+│   ├── src/
+│   │   ├── api/index.ts                  # Axios instance (/cv-ats/api) + JWT interceptors
+│   │   ├── context/AuthContext.tsx       # Auth state & localStorage token lifecycle
+│   │   ├── components/                   # JobForm, ProcessTracker, ProcessList, Keyword* & Auth forms
+│   │   ├── pages/                        # ProcessDetail (3s polling + HITL UI), ProfilePage, Auth pages
+│   │   ├── types/index.ts                # TypeScript domain interfaces
+│   │   └── App.tsx                       # BrowserRouter (basename="/cv-ats") & nav shell
+│   ├── nginx.conf                        # /cv-ats/ SPA serving & API reverse proxy
+│   ├── vite.config.ts                    # Vite 8 build base & dev proxy rules
+│   └── package.json                      # React 19.2, TypeScript 6, Vite 8, Axios, React Router 7
+├── docs/
+│   ├── PROJECT_CONTEXT.md                # Master Project Context Pack index
+│   ├── PRE_PUBLISH_AUDIT.md              # Read-only security & hygiene checklist (file:line)
+│   ├── context/                          # Modular architecture, API, agent, data & ops docs
+│   └── flows/                            # 5 validated Excalidraw v2 architecture & flow diagrams
+├── showcase/
+│   ├── demo.svg                          # Self-playing inline SVG simulation (renders on GitHub, no JS)
+│   ├── demo.html                         # Zero-dependency standalone interactive flow simulator
+│   ├── FlowSimulator.tsx                 # React + TS + Tailwind simulator for belal-hassan.com
+│   └── portfolio-meta.json               # GitHub & portfolio card metadata
+├── docker-compose.yml                    # backend + frontend containers on ats-network
+└── .env.example                          # Template env file (see PRE_PUBLISH_AUDIT.md for drift notes)
+```
+
+---
+
+## Quick Start
+
+> **Important Configuration Notes (Verified Against Code):**
+> - The app is configured to mount under the **`/cv-ats`** subpath (`FORCE_SCRIPT_NAME = '/cv-ats'` in `backend/ats_project/settings.py`, `base: '/cv-ats/'` in `frontend/vite.config.ts`, `basename="/cv-ats"` in `frontend/src/App.tsx`).
+> - `backend/ats_project/settings.py` currently uses **SQLite** (`BASE_DIR / 'db.sqlite3'`), sets `ALLOWED_HOSTS = ['belal-hassan.com']`, and does **not** load variables from `.env` automatically. For local development on `localhost`, add `'localhost'` and `'127.0.0.1'` to `ALLOWED_HOSTS` locally.
+> - **LLM Setup (BYOK):** After registering and logging in, open **Profile** and provide your [OpenRouter](https://openrouter.ai/keys) API key (`sk-or-...`) and preferred model slug (e.g., `openai/gpt-4o-mini`).
+
+### Option A: Local Development
+
+**1. Backend (Django 6 + SQLite)**
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver 0.0.0.0:8000
+```
+
+**2. Frontend (React 19 + Vite 8)**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173/cv-ats/` — Vite proxies `/cv-ats/api`, `/cv-ats/admin`, and `/cv-ats/static` to `http://localhost:8000`.
+
+### Option B: Docker Compose
+
+```bash
+docker compose up --build
+```
+This builds and starts:
+- `ats-backend` (`python manage.py migrate && python manage.py runserver 0.0.0.0:8000`) on `ats-network`
+- `ats-frontend` (Nginx serving built SPA at `/cv-ats/` and proxying `/cv-ats/api/` → `http://backend:8000/cv-ats/api/`)
+
+*(Note: `docker-compose.yml` does not publish host `ports:` mappings by default because production sits behind an external reverse proxy; add `ports:` such as `"8080:80"` on `frontend` if exposing directly on localhost.)*
+
+### API Surface Overview
+
+| Method | Endpoint (under `/cv-ats/api/`) | Purpose |
+|---|---|---|
+| `POST` | `auth/register/`, `auth/login/`, `auth/logout/` | JWT signup, login, refresh-token blacklist logout |
+| `GET/PUT` | `auth/profile/` | Read/update BYOK OpenRouter key & preferred model |
+| `POST` | `auth/change-password/` | Change authenticated user password |
+| `GET/POST` | `jobs/` | List/create job applications with LaTeX CV & optional skills |
+| `POST` | `jobs/{id}/run_process/` | Atomically lock user, cancel active runs, start pipeline |
+| `GET` | `process-runs/`, `process-runs/{id}/` | Poll status, stage ratings, iteration count & results |
+| `GET` | `process-runs/{id}/get_prompt/` | Fetch Stage 3 Skill Translation prompt for external LLM |
+| `POST` | `process-runs/{id}/submit_manual_latex/` | Validate & submit updated LaTeX to resume Phase 2 |
+| `POST` | `process-runs/{id}/continue_iterating/` | Trigger an additional manual iteration after completion |
+| `POST` | `process-runs/{id}/restart/` | Restart failed run from failed stage (keeps prior stages) |
+| `POST` | `process-runs/{id}/force_complete/` | Bypass remaining agents and save latest LaTeX to Job |
+
+---
+
+## Demo Showcase
+
+![ATS Agentic Live Architecture Flow Simulation](showcase/demo.svg)
+
+- **Inline Animated SVG (plays automatically on GitHub — zero downloads, zero JS):** [`showcase/demo.svg`](showcase/demo.svg) loops continuously through the real 4-stage pipeline, atomic locking, HITL LaTeX pause/resubmit loop, and OpenRouter evaluation gate.
+- **Interactive Browser Simulator (zero dependencies):** Open [`showcase/demo.html`](showcase/demo.html) directly in any browser to step through:
+  1. *Standard Optimization Flow* (Phase 1 → HITL Pause → Phase 2 Convergence)
+  2. *Concurrent Run Lock & Multi-Iteration Loop* (`select_for_update` cancellation + feedback loop)
+  3. *JSON Repair, Retry & Stage-Level Recovery* (7-strategy repair + `restart_from_failure`)
+- **Portfolio Embed Component:** [`showcase/FlowSimulator.tsx`](showcase/FlowSimulator.tsx) (React + TypeScript + Tailwind CSS drop-in for `belal-hassan.com`).
+- **Excalidraw v2 Architecture Suite:** 5 editable flow diagrams under [`docs/flows/`](docs/flows/README.md).
+
+---
+
+## Documentation Index
+
+- [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Executive Project Context Pack
+- [`docs/context/01_architecture.md`](docs/context/01_architecture.md) — Topology, Concurrency & Subpath Routing
+- [`docs/context/02_backend_apis.md`](docs/context/02_backend_apis.md) — Complete REST API Contracts
+- [`docs/context/03_agents_and_pipeline.md`](docs/context/03_agents_and_pipeline.md) — Multi-Agent Pipeline & `LLMService`
+- [`docs/context/04_data_layer.md`](docs/context/04_data_layer.md) — Models, Constraints & State Machines
+- [`docs/context/05_frontend_and_ops.md`](docs/context/05_frontend_and_ops.md) — React SPA, Docker & Nginx Operations
+- [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md) — Pre-Publish Security & Hygiene Audit
