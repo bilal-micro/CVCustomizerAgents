@@ -26,7 +26,7 @@ Blindly passing a resume to an LLM and asking it to *"rewrite for this job"* pro
 |---|---|---|
 | **Human-in-the-Loop (HITL) Skill Translation** | At Stage 3 (`cv_update`), the system generates a strict, truth-bound prompt mapping missing tools to foundational skills, pauses in `awaiting_manual_input`, and lets the user run it in any frontier LLM before validating submitted LaTeX (`\begin{document}`, `\end{document}`, balanced braces). | Adds one manual copy/paste step per iteration, but eliminates hallucinated claims and decouples the heavy rewriting step from API token costs. |
 | **Hybrid Deterministic + LLM Matching** | `EnhancedKeywordMatcherAgent` runs deterministic case-insensitive matching, synonym maps, quantification regexes, and `fuzzywuzzy` (`python-Levenshtein`) filtering before invoking LLM agents for section relevance, evaluation, prioritization, and gap synthesis. | Slightly more code than a single LLM prompt, but cuts LLM hallucination of missing/present keywords and gives exact line-number locations in LaTeX. |
-| **BYOK (Bring Your Own Key) Multi-Model Routing** | Users store their own OpenRouter API key and preferred model in `UserProfile`; `OrchestratorAgent` fails fast if either is missing. | Zero operator LLM bill and model freedom per user; requires encrypting stored keys before public multi-tenant hosting (see [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md)). |
+| **BYOK (Bring Your Own Key) Multi-Model Routing** | Users store their own OpenRouter API key and preferred model in `UserProfile`, encrypted at rest via `EncryptedTextField` (Fernet/`MultiFernet` with `enc:v1:` prefix and key rotation); `UserProfileSerializer` exposes only `has_api_key` and `api_key_masked`. | Zero operator LLM bill, model freedom per user, and protected secrets at rest/in transit/in admin/in logs; production deployments must set `FIELD_ENCRYPTION_KEYS` (`DEBUG=False` fails closed). |
 | **Background Threads + DB-Backed State** | `JobViewSet.run_process()` spawns daemon `threading.Thread` workers with `select_for_update()` locking and cooperative DB status polling (`ProcessCancelledException`). | Zero external broker (Redis/Celery) needed for lightweight deployment; best suited for single-instance WSGI/dev deployments rather than multi-node worker fleets. |
 
 ---
@@ -121,7 +121,7 @@ sequenceDiagram
 3. **6-Sub-Agent Matching Pipeline with Deterministic Filtering** — `CVMatcherAgent` (`backend/ats_app/agents/cv_matcher.py`) coordinates a deterministic `EnhancedKeywordMatcherAgent` (`backend/ats_app/agents/keyword_matcher.py` — case-insensitive search, `SKILL_SYNONYMS`, quantification regexes, `fuzzywuzzy` matching with `SIMILARITY_THRESHOLD=85`, and `FALSE_POSITIVE_PATTERNS` filtering) alongside `SectionAnalyzerAgent`, `MatchEvaluatorAgent`, `KeywordPrioritizerAgent`, `KeywordGapAnalyzerAgent`, and `AnalysisSynthesizerAgent`.
 4. **7-Strategy Truncated-JSON Recovery** — `LLMService.generate_json()` (`backend/ats_app/services/llm_service.py`) chains 7 progressive parsing strategies (direct parse, brace slicing, markdown fence extraction, naive bracket closing, sanitization hook, truncation detection/completion, and string-aware brace/bracket balancing) to recover usable dicts from noisy or truncated LLM responses.
 5. **Truth-Bound "Skill Translation" & Strict LaTeX Validation** — `CVUpdaterAgent` (`backend/ats_app/agents/cv_updater.py`) enforces mapping missing tools to foundational experience (plus optional `additional_skills`), and `ManualLatexSubmissionSerializer` + `validate_manual_latex()` reject empty payloads, missing document boundaries, or unbalanced braces before resuming the pipeline.
-6. **Harsh, Deterministic ATS Scoring & JWT Lifecycle** — `ATSRaterAgent` (`backend/ats_app/agents/ats_rater.py`) runs at `temperature=0` penalizing multi-column LaTeX traps (`minipage`/`tabular`), fluff, and weak verbs. Auth (`backend/ats_app/authentication.py`) uses `SimpleJWT` with 1-hour access tokens, 7-day rotating refresh tokens, and token blacklisting on logout.
+6. **Harsh, Deterministic ATS Scoring, Encrypted BYOK & JWT Lifecycle** — `ATSRaterAgent` (`backend/ats_app/agents/ats_rater.py`) runs at `temperature=0` penalizing multi-column LaTeX traps (`minipage`/`tabular`), fluff, and weak verbs. User OpenRouter keys are encrypted at rest via `EncryptedTextField` (`backend/ats_app/fields.py`) + `MultiFernet` (`backend/ats_app/services/encryption.py`), kept write-only in `UserProfileSerializer`, excluded from `UserProfileAdmin`, sanitized in Axios error logs, and covered by 21 Django tests (`backend/ats_app/tests.py`). Auth (`backend/ats_app/authentication.py`) uses `SimpleJWT` with 1-hour access tokens, 7-day rotating refresh tokens, and token blacklisting on logout.
 
 ---
 
@@ -141,20 +141,25 @@ CVCustomizerAgents/
 │   │   │   ├── keyword_gap_analyzer.py   # Section gap & immediate/short/long-term action plan
 │   │   │   ├── cv_updater.py             # Skill Translation prompt builder + LaTeX validator
 │   │   │   └── ats_rater.py              # Strict ATS scorer (temp=0) & criteria gate (>=80/>=75)
+│   │   ├── management/commands/
+│   │   │   └── encrypt_api_keys.py       # Backfill legacy keys & MultiFernet --rotate (--dry-run)
 │   │   ├── services/
+│   │   │   ├── encryption.py             # Fernet/MultiFernet encrypt, decrypt, rotate & mask helpers
 │   │   │   └── llm_service.py            # OpenRouter client + 7-strategy JSON recovery engine
 │   │   ├── authentication.py             # Register, login, logout (blacklist), profile, password
-│   │   ├── models.py                     # UserProfile, Job, ProcessRun, StageResult
-│   │   ├── serializers.py                # DRF serializers + API key & LaTeX validators
+│   │   ├── fields.py                     # EncryptedTextField (transparent enc:v1: encryption)
+│   │   ├── models.py                     # UserProfile (encrypted key), Job, ProcessRun, StageResult
+│   │   ├── serializers.py                # DRF serializers + write-only API key & LaTeX validators
+│   │   ├── tests.py                      # 21 tests: encryption, rotation, API, admin & CLI command
 │   │   ├── views.py                      # ViewSets, async thread spawners, lock/HITL actions
 │   │   ├── urls.py                       # /api/auth/* and DRF router endpoints
-│   │   └── admin.py                      # Django Admin with inline stages & has_api_key flag
+│   │   └── admin.py                      # Django Admin (excludes raw API key; shows has_api_key)
 │   ├── ats_project/
-│   │   ├── settings.py                   # Django 6, SimpleJWT, OpenRouter & subpath (/cv-ats) config
+│   │   ├── settings.py                   # Django 6, SimpleJWT, FIELD_ENCRYPTION_KEYS & /cv-ats config
 │   │   └── urls.py                       # Root URL conf (/admin/, /api/)
 │   ├── Dockerfile                        # Python 3.12-slim backend container
 │   ├── manage.py
-│   └── requirements.txt                  # Django 6.0.4, DRF, SimpleJWT, requests, fuzzywuzzy
+│   └── requirements.txt                  # Django 6.0.4, DRF, SimpleJWT, cryptography, fuzzywuzzy
 ├── frontend/
 │   ├── src/
 │   │   ├── api/index.ts                  # Axios instance (/cv-ats/api) + JWT interceptors
@@ -186,8 +191,8 @@ CVCustomizerAgents/
 
 > **Important Configuration Notes (Verified Against Code):**
 > - The app is configured to mount under the **`/cv-ats`** subpath (`FORCE_SCRIPT_NAME = '/cv-ats'` in `backend/ats_project/settings.py`, `base: '/cv-ats/'` in `frontend/vite.config.ts`, `basename="/cv-ats"` in `frontend/src/App.tsx`).
-> - `backend/ats_project/settings.py` currently uses **SQLite** (`BASE_DIR / 'db.sqlite3'`), sets `ALLOWED_HOSTS = ['belal-hassan.com']`, and does **not** load variables from `.env` automatically. For local development on `localhost`, add `'localhost'` and `'127.0.0.1'` to `ALLOWED_HOSTS` locally.
-> - **LLM Setup (BYOK):** After registering and logging in, open **Profile** and provide your [OpenRouter](https://openrouter.ai/keys) API key (`sk-or-...`) and preferred model slug (e.g., `openai/gpt-4o-mini`).
+> - `backend/ats_project/settings.py` currently uses **SQLite** (`BASE_DIR / 'db.sqlite3'`), sets `ALLOWED_HOSTS = ['belal-hassan.com']`, and reads **`FIELD_ENCRYPTION_KEYS`** (comma-separated Fernet keys; first encrypts, all decrypt) from `os.environ` (other settings are not auto-loaded from `.env`). For `DEBUG=False`, `FIELD_ENCRYPTION_KEYS` is required (fails closed with `ImproperlyConfigured`). For local development on `localhost`, add `'localhost'` and `'127.0.0.1'` to `ALLOWED_HOSTS` locally.
+> - **LLM Setup (BYOK):** After registering and logging in, open **Profile** and provide your [OpenRouter](https://openrouter.ai/keys) API key (`sk-or-...`) and preferred model slug (e.g., `openai/gpt-4o-mini`). Keys are encrypted at rest and displayed only in masked form.
 
 ### Option A: Local Development
 
@@ -197,9 +202,12 @@ cd backend
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-python manage.py migrate
+export FIELD_ENCRYPTION_KEYS="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+python manage.py makemigrations && python manage.py migrate
+python manage.py test             # Runs 21 encryption, model, API, admin & CLI tests
 python manage.py runserver 0.0.0.0:8000
 ```
+*(When upgrading an existing database with legacy plaintext keys, run `python manage.py encrypt_api_keys --dry-run` followed by `python manage.py encrypt_api_keys`. Add `--rotate` after prepending a new key to `FIELD_ENCRYPTION_KEYS`.)*
 
 **2. Frontend (React 19 + Vite 8)**
 ```bash
@@ -225,7 +233,7 @@ This builds and starts:
 | Method | Endpoint (under `/cv-ats/api/`) | Purpose |
 |---|---|---|
 | `POST` | `auth/register/`, `auth/login/`, `auth/logout/` | JWT signup, login, refresh-token blacklist logout |
-| `GET/PUT` | `auth/profile/` | Read/update BYOK OpenRouter key & preferred model |
+| `GET/PUT` | `auth/profile/` | Return `{has_api_key, api_key_masked, preferred_model}`; write-only key update/clear (`""`) |
 | `POST` | `auth/change-password/` | Change authenticated user password |
 | `GET/POST` | `jobs/` | List/create job applications with LaTeX CV & optional skills |
 | `POST` | `jobs/{id}/run_process/` | Atomically lock user, cancel active runs, start pipeline |

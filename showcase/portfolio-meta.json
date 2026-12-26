@@ -22,13 +22,14 @@
     "7-strategy JSON recovery engine in LLMService repairs markdown-wrapped and truncated LLM responses before retrying or failing a stage.",
     "Cooperative cancellation (ProcessCancelledException) and stage-level restart_from_failure() preserve completed stage results across recoveries.",
     "Human-in-the-loop CVUpdaterAgent enforces Skill Translation framing and validates \\begin{document}/\\end{document} and balanced braces prior to resuming Phase 2.",
-    "BYOK OpenRouter configuration per user profile with SimpleJWT authentication, refresh-token rotation, and logout blacklisting."
+    "BYOK OpenRouter keys encrypted at rest with Fernet/MultiFernet (EncryptedTextField, enc:v1: prefix, key rotation CLI), write-only masked profile API, sanitized Axios error logging, SimpleJWT auth with rotation/blacklisting, and 21 automated backend tests."
   ],
   "techStack": [
     "Python 3.12",
     "Django 6.0.4",
     "Django REST Framework 3.17.1",
     "SimpleJWT 5.5.0",
+    "cryptography 48.0.0 (Fernet/MultiFernet)",
     "fuzzywuzzy + python-Levenshtein",
     "OpenRouter API (BYOK)",
     "SQLite",

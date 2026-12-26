@@ -66,8 +66,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "SimpleJWT auth + BYOK OpenRouter profile flow + Docker Compose & Nginx routing",
-      "originalText": "SimpleJWT auth + BYOK OpenRouter profile flow + Docker Compose & Nginx routing",
+      "text": "SimpleJWT auth + encrypted write-only OpenRouter profile flow + Docker Compose & Nginx routing",
+      "originalText": "SimpleJWT auth + encrypted write-only OpenRouter profile flow + Docker Compose & Nginx routing",
       "fontSize": 14,
       "fontFamily": 1,
       "textAlign": "left",
@@ -537,8 +537,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "React SPA\nAuthContext + localStorage\nbasename='/cv-ats'",
-      "originalText": "React SPA\nAuthContext + localStorage\nbasename='/cv-ats'",
+      "text": "React SPA (ProfilePage)\nMasked key + sanitized Axios\nbasename='/cv-ats'",
+      "originalText": "React SPA (ProfilePage)\nMasked key + sanitized Axios\nbasename='/cv-ats'",
       "fontSize": 15,
       "fontFamily": 1,
       "textAlign": "center",
@@ -695,8 +695,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "GET/PUT /auth/profile/\nBYOK OpenRouter Key\n(sk-or-*) & Model Slug",
-      "originalText": "GET/PUT /auth/profile/\nBYOK OpenRouter Key\n(sk-or-*) & Model Slug",
+      "text": "GET/PUT /auth/profile/\nwrite-only sk-or-* (<=500)\nhas_api_key + api_key_masked",
+      "originalText": "GET/PUT /auth/profile/\nwrite-only sk-or-* (<=500)\nhas_api_key + api_key_masked",
       "fontSize": 15,
       "fontFamily": 1,
       "textAlign": "center",
@@ -971,6 +971,10 @@
         {
           "id": "p6",
           "type": "arrow"
+        },
+        {
+          "id": "a_api_enc",
+          "type": "arrow"
         }
       ],
       "updated": 1700000000000,
@@ -1003,8 +1007,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "ats-backend (Django)\nFORCE_SCRIPT_NAME\n= '/cv-ats'",
-      "originalText": "ats-backend (Django)\nFORCE_SCRIPT_NAME\n= '/cv-ats'",
+      "text": "ats-backend (Django)\nFORCE_SCRIPT_NAME='/cv-ats'\nFIELD_ENCRYPTION_KEYS",
+      "originalText": "ats-backend (Django)\nFORCE_SCRIPT_NAME='/cv-ats'\nFIELD_ENCRYPTION_KEYS",
       "fontSize": 15,
       "fontFamily": 1,
       "textAlign": "center",
@@ -1622,6 +1626,348 @@
       "autoResize": true,
       "baseline": 12,
       "containerId": null
+    },
+    {
+      "id": "u_enc",
+      "type": "rectangle",
+      "x": 660,
+      "y": 520,
+      "width": 240,
+      "height": 80,
+      "angle": 0,
+      "strokeColor": "#6741d9",
+      "backgroundColor": "#e5dbff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 801,
+      "version": 1,
+      "versionNonce": 818,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "u_enc_txt",
+          "type": "text"
+        },
+        {
+          "id": "a_api_enc",
+          "type": "arrow"
+        },
+        {
+          "id": "a_tst_enc",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "u_enc_txt",
+      "type": "text",
+      "x": 668,
+      "y": 530,
+      "width": 224,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 804,
+      "version": 1,
+      "versionNonce": 824,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "EncryptedTextField\nFernet / MultiFernet (enc:v1:)\nAdmin hides raw key",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "u_enc",
+      "originalText": "EncryptedTextField\nFernet / MultiFernet (enc:v1:)\nAdmin hides raw key",
+      "lineHeight": 1.25,
+      "autoResize": true,
+      "baseline": 16
+    },
+    {
+      "id": "u_tests",
+      "type": "rectangle",
+      "x": 980,
+      "y": 520,
+      "width": 220,
+      "height": 80,
+      "angle": 0,
+      "strokeColor": "#495057",
+      "backgroundColor": "#f1f3f5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 821,
+      "version": 1,
+      "versionNonce": 838,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "u_tests_txt",
+          "type": "text"
+        },
+        {
+          "id": "a_tst_enc",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "u_tests_txt",
+      "type": "text",
+      "x": 988,
+      "y": 530,
+      "width": 204,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 824,
+      "version": 1,
+      "versionNonce": 844,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "Backend Test Suite (21)\nEncryption + Rotation + CLI\nProfile API & Admin Tests",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "u_tests",
+      "originalText": "Backend Test Suite (21)\nEncryption + Rotation + CLI\nProfile API & Admin Tests",
+      "lineHeight": 1.25,
+      "autoResize": true,
+      "baseline": 16
+    },
+    {
+      "id": "a_api_enc",
+      "type": "arrow",
+      "x": 780,
+      "y": 460,
+      "width": 0,
+      "height": 60,
+      "angle": 0,
+      "strokeColor": "#495057",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 841,
+      "version": 1,
+      "versionNonce": 860,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "a_api_enc_lbl",
+          "type": "text"
+        }
+      ],
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          60
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "d_api",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "u_enc",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "a_api_enc_lbl",
+      "type": "text",
+      "x": 720.0,
+      "y": 478.0,
+      "width": 120,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#343a40",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 846,
+      "version": 1,
+      "versionNonce": 870,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "enc:v1: R/W",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "a_api_enc",
+      "originalText": "enc:v1: R/W",
+      "lineHeight": 1.25,
+      "autoResize": true,
+      "baseline": 12
+    },
+    {
+      "id": "a_tst_enc",
+      "type": "arrow",
+      "x": 980,
+      "y": 560,
+      "width": 80,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#495057",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 2
+      },
+      "seed": 861,
+      "version": 1,
+      "versionNonce": 880,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "a_tst_enc_lbl",
+          "type": "text"
+        }
+      ],
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -80,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "u_tests",
+        "focus": 0,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "u_enc",
+        "focus": 0,
+        "gap": 4
+      },
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "a_tst_enc_lbl",
+      "type": "text",
+      "x": 880.0,
+      "y": 548.0,
+      "width": 120,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#343a40",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 866,
+      "version": 1,
+      "versionNonce": 890,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "verifies",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "a_tst_enc",
+      "originalText": "verifies",
+      "lineHeight": 1.25,
+      "autoResize": true,
+      "baseline": 12
     }
   ],
   "appState": {

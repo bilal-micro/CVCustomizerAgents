@@ -849,13 +849,158 @@
 .field-warning {
   display: block;
   margin-top: 8px;
-  font-size: 12px;
-  color: var(--warning);
+  font-size: 13px;
+  color: var(--text-h);
   font-weight: 500;
   background: var(--warning-bg);
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: var(--radius);
-  border: 1px solid var(--warning-light);
+  border: 1px solid var(--warning);
+}
+
+.api-key-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.api-key-label-row label {
+  margin-bottom: 0;
+}
+
+.api-key-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.api-key-status-set {
+  color: var(--success);
+  background: var(--success-bg);
+  border: 1px solid var(--success-light);
+}
+
+.api-key-status-missing {
+  color: var(--text-h);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning);
+}
+
+.input-wrapper-readonly .form-input {
+  padding-inline-start: 48px;
+  padding-inline-end: 14px;
+}
+
+.api-key-masked-input {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--text-h);
+  cursor: default;
+}
+
+.api-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.inline-code {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-h);
+}
+
+.required-marker {
+  color: var(--error);
+}
+
+.confirm-modal-copy {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--error);
+  border: 1px solid var(--error-light);
+  padding: 12px 24px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--error-bg);
+  border-color: var(--error);
+  transform: translateY(-1px);
+}
+
+.btn-danger-outline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-danger {
+  background: var(--error-gradient);
+  color: var(--on-accent);
+  border: 1px solid var(--error);
+  padding: 12px 24px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--transition-base), transform var(--transition-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-danger:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.profile-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.profile-modal-content {
+  overflow-x: clip;
 }
 
 /* Modal Styles */
@@ -2024,5 +2169,46 @@
 @media (max-width: 768px) {
   .profile-form {
     padding: 24px 20px;
+  }
+
+  .api-key-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .api-key-actions button,
+  .profile-form > .btn-primary,
+  .profile-modal-footer button {
+    min-height: 44px;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .profile-modal-overlay {
+    align-items: flex-end;
+  }
+
+  .profile-modal-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: 85dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .profile-modal-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-modal-overlay,
+  .profile-modal-content,
+  .btn-danger-outline,
+  .btn-danger {
+    animation: none;
+    transition: none;
   }
 }

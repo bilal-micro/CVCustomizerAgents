@@ -1,6 +1,6 @@
 # 04 — Data Layer & State Machines
 
-Database engine configured in `backend/ats_project/settings.py:134-139`: **SQLite** (`BASE_DIR / 'db.sqlite3'`). All domain models live in `backend/ats_app/models.py`.
+Database engine configured in `backend/ats_project/settings.py:143-144`: **SQLite** (`BASE_DIR / 'db.sqlite3'`). All domain models live in `backend/ats_app/models.py`, with custom field encryption in `backend/ats_app/fields.py` and `backend/ats_app/services/encryption.py`.
 
 ## Entity Relationship Summary
 ```text
@@ -13,13 +13,28 @@ ProcessRun (1) ─── (N) StageResult  [unique_together: (process_run, stage)
 
 ## Model Schemas
 
-### `UserProfile` (`models.py:8-33`)
+### `UserProfile` (`models.py:10-34`)
 | Field | Type | Notes |
 |---|---|---|
 | `user` | `OneToOneField(User, CASCADE, related_name='profile')` | Auto-created in `UserSerializer.create()` and lazily in `profile_view` |
-| `openrouter_api_key` | `CharField(max_length=500, blank=True, null=True, default='')` | Plaintext storage *(flagged in `PRE_PUBLISH_AUDIT.md` H-1)* |
+| `openrouter_api_key` | `EncryptedTextField(blank=True, null=True, default='')` | Fernet/MultiFernet ciphertext at rest (`enc:v1:...`); empty string and `NULL` stored as-is so presence checks stay accurate |
 | `preferred_model` | `CharField(max_length=200, blank=True, null=True, default='')` | OpenRouter model slug (e.g., `openai/gpt-4o-mini`) |
 | `created_at` / `updated_at` | `DateTimeField` | Auto timestamps |
+
+#### `EncryptedTextField` Behavior (`backend/ats_app/fields.py:12-42`)
+- Extends `models.TextField` so Fernet ciphertexts exceeding 500 chars are never truncated.
+- `get_prep_value()` calls `encrypt_value()` idempotently on non-empty values (including queryset `.update()`); `None` and `""` stay untouched.
+- `from_db_value()` strictly decrypts `enc:v1:` tokens (raising `DecryptionError` on wrong key or tampered data). Legacy unencrypted values log a warning without leaking the secret and pass through to support zero-downtime backfill.
+- **ORM Caveat:** Because Fernet uses a random IV per write, exact-match ORM filters (e.g., `.filter(openrouter_api_key=...)`) will not match stored rows.
+
+#### Key Backfill & Rotation Command (`backend/ats_app/management/commands/encrypt_api_keys.py`)
+| Command | Purpose |
+|---|---|
+| `python manage.py encrypt_api_keys --dry-run` | Scans `ats_app_userprofile` via raw SQL and prints counts (`encrypted`, `rotated`, `already_encrypted`, `empty`) without mutating DB or logging keys |
+| `python manage.py encrypt_api_keys` | Backfills legacy plaintext rows atomically with `enc:v1:` ciphertext using primary key in `FIELD_ENCRYPTION_KEYS` |
+| `python manage.py encrypt_api_keys --rotate` | Decrypts existing ciphertexts with any key in `FIELD_ENCRYPTION_KEYS` and re-encrypts them with the primary key; aborts with `CommandError` before committing if any row fails decryption |
+
+> **Migration Note:** `backend/ats_app/migrations/` is not currently tracked in the working tree. When deploying onto an existing database, run `python manage.py makemigrations && python manage.py migrate`, then run `encrypt_api_keys --dry-run` followed by `encrypt_api_keys`.
 
 ### `Job` (`models.py:36-53`)
 | Field | Type | Notes |
@@ -70,4 +85,4 @@ ProcessRun (1) ─── (N) StageResult  [unique_together: (process_run, stage)
 - `*` → `completed` (`POST /force_complete/` bypasses remaining agents)
 
 ## Django Admin (`backend/ats_app/admin.py`)
-- Registers `JobAdmin` (inline `ProcessRunInline`), `ProcessRunAdmin` (inline `StageResultInline`), `StageResultAdmin`, and `UserProfileAdmin` (displays boolean `has_api_key` rather than raw key; uses `autocomplete_fields = ('user',)`).
+- Registers `JobAdmin` (inline `ProcessRunInline`), `ProcessRunAdmin` (inline `StageResultInline`), `StageResultAdmin`, and `UserProfileAdmin` (`admin.py:39-52`: sets `exclude = ('openrouter_api_key',)` and `readonly_fields = ('has_api_key', 'created_at', 'updated_at')` so admins never view decrypted keys in the change form; uses `autocomplete_fields = ('user',)`).

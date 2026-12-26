@@ -22,11 +22,13 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.error('API Error:', error);
     if (error.response) {
-      console.error('Response data:', error.response.data);
-      console.error('Response status:', error.response.status);
-      
+      console.error('API Error:', {
+        status: error.response.status,
+        message: error.message,
+        data: error.response.data,
+      });
+
       // Handle 401 Unauthorized - redirect to login
       if (error.response.status === 401) {
         localStorage.removeItem('access_token');
@@ -35,13 +37,30 @@ api.interceptors.response.use(
         window.location.href = '/cv-ats/login';
       }
     } else if (error.request) {
-      console.error('No response received:', error.request);
+      console.error('API Error: No response received');
     } else {
-      console.error('Error message:', error.message);
+      console.error('API Error:', error.message);
     }
     return Promise.reject(error);
   }
 );
+
+export interface UserProfileResponse {
+  id: number;
+  has_api_key: boolean;
+  api_key_masked: string;
+  preferred_model: string;
+}
+
+export interface UpdateProfilePayload {
+  openrouter_api_key?: string;
+  preferred_model?: string;
+}
+
+export interface UpdateProfileResponse {
+  message: string;
+  profile: UserProfileResponse;
+}
 
 // Authentication API functions
 export const login = (username: string, password: string) =>
@@ -50,11 +69,11 @@ export const login = (username: string, password: string) =>
 export const logout = (refreshToken: string) =>
   api.post('/auth/logout/', { refresh: refreshToken }).then((r) => r.data);
 
-export const getProfile = () =>
-  api.get('/auth/profile/').then((r) => r.data);
+export const getProfile = (): Promise<UserProfileResponse> =>
+  api.get<UserProfileResponse>('/auth/profile/').then((r) => r.data);
 
-export const updateProfile = (data: { openrouter_api_key?: string; preferred_model?: string }) =>
-  api.put('/auth/profile/', data).then((r) => r.data);
+export const updateProfile = (data: UpdateProfilePayload): Promise<UpdateProfileResponse> =>
+  api.put<UpdateProfileResponse>('/auth/profile/', data).then((r) => r.data);
 
 export const register = (username: string, email: string, password: string) =>
   api.post('/auth/register/', { username, email, password }).then((r) => r.data);

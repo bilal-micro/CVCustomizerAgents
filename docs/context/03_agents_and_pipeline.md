@@ -1,7 +1,7 @@
 # 03 — Multi-Agent Pipeline & `LLMService`
 
 ## Orchestrator (`backend/ats_app/agents/orchestrator.py`)
-`OrchestratorAgent(user=user)` requires a `User` with a valid `UserProfile` containing both non-empty `openrouter_api_key` and `preferred_model` (raises `ValueError` immediately otherwise).
+`OrchestratorAgent(user=user)` requires a `User` with a valid `UserProfile` containing both non-empty `openrouter_api_key` and `preferred_model` (raises `ValueError` immediately otherwise). Reading `profile.openrouter_api_key` (`orchestrator.py:51`) transparently decrypts the stored `enc:v1:` ciphertext in memory via `EncryptedTextField.from_db_value`; the plaintext key is passed only to `LLMService(api_key=..., model=...)` and is never persisted back unencrypted or returned via API.
 
 ### Fixed Stage Order
 ```python

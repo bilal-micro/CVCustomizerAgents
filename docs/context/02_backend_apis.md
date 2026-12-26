@@ -8,8 +8,8 @@ All endpoints are rooted at `/cv-ats/api/` (`FORCE_SCRIPT_NAME = '/cv-ats'` + `b
 | `POST` | `/auth/register/` | `AllowAny` | `register_view` | Validates `UserSerializer`, creates `User` + empty `UserProfile`, returns `201` with `{message, refresh, access, user}` |
 | `POST` | `/auth/login/` | `AllowAny` | `login_view` | Validates `LoginSerializer`, calls `authenticate()`, returns `200` with `{refresh, access, user}` or `401` |
 | `POST` | `/auth/logout/` | `IsAuthenticated` | `logout_view` | Reads `request.data['refresh']` and blacklists token via `RefreshToken(t).blacklist()` |
-| `GET` | `/auth/profile/` | `IsAuthenticated` | `profile_view` | Auto-creates `UserProfile` if missing; returns `{id, openrouter_api_key, preferred_model}` *(key currently unmasked — see audit H-1)* |
-| `PUT` | `/auth/profile/` | `IsAuthenticated` | `profile_view` | Partial update via `UserProfileSerializer`; validates key starts with `sk-or-` if non-empty |
+| `GET` | `/auth/profile/` | `IsAuthenticated` | `profile_view` | Auto-creates `UserProfile` if missing; returns `{id, has_api_key, api_key_masked, preferred_model}` (`openrouter_api_key` is write-only and never returned) |
+| `PUT` | `/auth/profile/` | `IsAuthenticated` | `profile_view` | Partial update via `UserProfileSerializer`; omitting `openrouter_api_key` preserves stored key, passing `""` clears it, non-empty value validates `sk-or-` prefix & `<= 500` chars; returns `{message, profile: {id, has_api_key, api_key_masked, preferred_model}}` |
 | `POST` | `/auth/change-password/` | `IsAuthenticated` | `change_password_view` | Verifies `old_password` and `len(new_password) >= 8`, calls `user.set_password()` |
 
 > **Frontend/Backend Mismatch:** `frontend/src/context/AuthContext.tsx:150` calls `POST /cv-ats/api/auth/token/refresh/`, which is **not** registered in `backend/ats_app/urls.py`.
@@ -48,7 +48,10 @@ All endpoints are rooted at `/cv-ats/api/` (`FORCE_SCRIPT_NAME = '/cv-ats'` + `b
 | `GET` | `/stage-results/`, `/stage-results/{id}/` | Inherited `IsAuthenticated` | **Missing `get_queryset()` user scoping** (IDOR flagged as H-2 in [`../PRE_PUBLISH_AUDIT.md`](../PRE_PUBLISH_AUDIT.md)) |
 
 ## Validation Rules (`backend/ats_app/serializers.py`)
-- `UserProfileSerializer.validate_openrouter_api_key`: strips whitespace; if non-empty, requires prefix `'sk-or-'`.
+- `UserProfileSerializer` (`serializers.py:28-71`):
+  - `openrouter_api_key`: `write_only=True`, `required=False`, `allow_blank=True`, `max_length=500`. `validate_openrouter_api_key` strips whitespace; if non-empty, requires prefix `'sk-or-'`; otherwise returns `''` (clears stored key).
+  - `has_api_key` (`read_only` bool): `True` when stored key is non-empty after `.strip()`.
+  - `api_key_masked` (`read_only` str): delegates to `encryption.mask_api_key()` (`sk-or-v1-...abcd`, `****` if `<= 16` chars, or `""` when unset).
 - `ManualLatexSubmissionSerializer.validate_latex_content`: rejects empty text and requires both `\begin{document}` and `\end{document}`.
 - `CVUpdaterAgent.validate_manual_latex`: additionally verifies `latex_content.count('{') == latex_content.count('}')`.
 - `PasswordChangeSerializer`: checks `user.check_password(old_password)` and `len(new_password) >= 8`.

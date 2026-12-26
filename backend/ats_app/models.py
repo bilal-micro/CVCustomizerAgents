@@ -4,16 +4,17 @@ from django.contrib.auth.models import User
 from django.core.validators import RegexValidator
 from django.db import models
 
+from ats_app.fields import EncryptedTextField
+
 
 class UserProfile(models.Model):
     """User profile for storing OpenRouter API key and preferred model"""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    openrouter_api_key = models.CharField(
-        max_length=500,
+    openrouter_api_key = EncryptedTextField(
         blank=True,
         null=True,
         default='',
-        help_text="Your OpenRouter API key (required). Get it from https://openrouter.ai/keys"
+        help_text="Your OpenRouter API key (encrypted at rest). Get it from https://openrouter.ai/keys"
     )
     preferred_model = models.CharField(
         max_length=200,

@@ -10,18 +10,19 @@ The repository ships as a two-container Docker Compose stack on bridge network `
      - `/cv-ats/admin/` → `http://backend:8000/cv-ats/admin/`
      - `/cv-ats/static/` → `http://backend:8000/cv-ats/static/`
 2. **`ats-backend` (Python 3.12-slim + Django 6.0.4 / DRF 3.17.1):**
-   - Mounts `./backend:/app` and named volume `backend-data:/app/db` (note: `settings.py` writes `BASE_DIR / 'db.sqlite3'`, i.e., `/app/db.sqlite3`, not `/app/db/db.sqlite3`).
+   - Mounts `./backend:/app` and named volume `backend-data:/app/db` (note: `settings.py:143-144` writes `BASE_DIR / 'db.sqlite3'`, i.e., `/app/db.sqlite3`, not `/app/db/db.sqlite3`).
+   - Forwards `FIELD_ENCRYPTION_KEYS=${FIELD_ENCRYPTION_KEYS:-}` (`docker-compose.yml:15`) for field-level Fernet encryption.
    - Startup command: `python manage.py migrate && python manage.py runserver 0.0.0.0:8000`.
 3. **External Services:**
-   - **OpenRouter API** (`https://openrouter.ai/api/v1/chat/completions`), authenticated per user via `UserProfile.openrouter_api_key` and `UserProfile.preferred_model`.
+   - **OpenRouter API** (`https://openrouter.ai/api/v1/chat/completions`), authenticated per user via `UserProfile.openrouter_api_key` (encrypted at rest via `EncryptedTextField` + Fernet/MultiFernet, decrypted transparently in memory) and `UserProfile.preferred_model`.
    - **User's External LLM** (outside backend control) used manually during the Stage 3 HITL pause.
 
 ## Subpath Routing (`/cv-ats`)
 Every layer aligns on the `/cv-ats` prefix so the app runs under `https://belal-hassan.com/cv-ats/`:
-- `backend/ats_project/settings.py:176-180` — `STATIC_URL = '/cv-ats/static/'`, `FORCE_SCRIPT_NAME = '/cv-ats'`
+- `backend/ats_project/settings.py:183-187` — `STATIC_URL = '/cv-ats/static/'`, `FORCE_SCRIPT_NAME = '/cv-ats'`
 - `frontend/vite.config.ts:6-20` — `base: '/cv-ats/'` and dev proxies for `/cv-ats/{api,admin,static}`
 - `frontend/src/App.tsx:108` — `<BrowserRouter basename="/cv-ats">`
-- `frontend/src/api/index.ts:4,35` — Axios `baseURL: '/cv-ats/api'`, 401 redirect `'/cv-ats/login'`
+- `frontend/src/api/index.ts:4,37` — Axios `baseURL: '/cv-ats/api'`, 401 redirect `'/cv-ats/login'`
 - `frontend/src/context/AuthContext.tsx:53,91,122,150` — Fetch endpoints prefixed with `/cv-ats/api/auth/...`
 
 ## Concurrency & Background Execution Model
@@ -58,5 +59,12 @@ Between stages in `OrchestratorAgent`, `_check_if_cancelled(process_run)` querie
 ## Security & Configuration Highlights
 - Global DRF default: `JWTAuthentication` + `IsAuthenticated` (`settings.py:61-68`).
 - `SIMPLE_JWT`: `ACCESS_TOKEN_LIFETIME = 1h`, `REFRESH_TOKEN_LIFETIME = 7d`, `ROTATE_REFRESH_TOKENS = True`, `BLACKLIST_AFTER_ROTATION = True`, `ALGORITHM = 'HS256'`.
+- **Field-Level Encryption (`backend/ats_app/services/encryption.py`, `backend/ats_app/fields.py`):**
+  - `settings.py:97-98` loads comma-separated Fernet keys from `FIELD_ENCRYPTION_KEYS` (fallback: `FIELD_ENCRYPTION_KEY`).
+  - `get_fernet()` builds a `MultiFernet`: the **first key** encrypts new writes; **all keys** are tried during decryption for zero-downtime rotation.
+  - **Fail-closed in production:** raises `ImproperlyConfigured` if `FIELD_ENCRYPTION_KEYS` is empty when `DEBUG=False`, or if any key is invalid.
+  - **Dev-only fallback:** when `DEBUG=True` and no key is configured, derives a deterministic Fernet key from `sha256("field-encryption:" + SECRET_KEY)` and logs a one-time warning.
+  - Stored ciphertexts use the versioned prefix `enc:v1:`; `encrypt_value()` is idempotent, `decrypt_value()` raises `DecryptionError` on tampered/wrong-key tokens without leaking plaintext, and `mask_api_key()` outputs `sk-or-v1-...abcd` (or `****` for `<= 16` chars).
+- **Sanitized Logging & Admin Hardening:** `UserProfileSerializer` exposes only `has_api_key` and `api_key_masked` (`write_only=True` for input), `UserProfileAdmin` excludes `openrouter_api_key` from the change form, and the Axios interceptor in `frontend/src/api/index.ts:25-44` omits `error.config.data` / `error.request` so submitted keys never appear in DevTools console logs.
 - `ALLOWED_HOSTS = ['belal-hassan.com']`, `CSRF_TRUSTED_ORIGINS = ['https://belal-hassan.com']`, `CORS_ALLOW_ALL_ORIGINS = True`, `DEBUG = True`.
 - See [`../PRE_PUBLISH_AUDIT.md`](../PRE_PUBLISH_AUDIT.md) for all security recommendations prior to open-sourcing.

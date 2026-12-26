@@ -3,5 +3,6 @@ djangorestframework==3.17.1
 django-cors-headers==4.9.0
 djangorestframework-simplejwt==5.5.0
 requests==2.33.1
+cryptography==48.0.0
 fuzzywuzzy
 python-Levenshtein

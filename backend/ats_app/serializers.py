@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.contrib.auth import get_user_model
 from ats_app.models import Job, ProcessRun, StageResult, UserProfile
+from ats_app.services.encryption import mask_api_key
 
 User = get_user_model()
 
@@ -25,37 +26,32 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
-    """Serializer for user profile (OpenRouter API key and preferred model)"""
+    """Serializer for user profile (write-only OpenRouter API key + safe metadata)"""
+    openrouter_api_key = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+        max_length=500,
+    )
+    has_api_key = serializers.SerializerMethodField(read_only=True)
+    api_key_masked = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = UserProfile
-        fields = ['id', 'openrouter_api_key', 'preferred_model']
+        fields = ['id', 'openrouter_api_key', 'has_api_key', 'api_key_masked', 'preferred_model']
         extra_kwargs = {
-            'openrouter_api_key': {
-                # 'write_only': True,  # Don't expose API key in responses
-                'required': False,
-                'allow_blank': True
-            },
             'preferred_model': {
                 'required': False,
                 'allow_blank': True
             }
         }
 
-    def to_representation(self, instance):
-        """تعديل شكل البيانات عند العرض فقط"""
-        ret = super().to_representation(instance)
-        key = ret.get('openrouter_api_key')
-        
-        # if key:
-        #     # خيار 1: إظهار أول جزء فقط sk-or-********
-        #     if len(key) > 10:
-        #         ret['openrouter_api_key'] = f"{key[:10]}{'*' * 15}"
-        #     else:
-        #         # خيار 2: لو المفتاح قصير، اظهر نجوم بس
-        #         ret['openrouter_api_key'] = '*' * 20
-        
-        return ret
-    
+    def get_has_api_key(self, obj) -> bool:
+        return bool(obj.openrouter_api_key and obj.openrouter_api_key.strip())
+
+    def get_api_key_masked(self, obj) -> str:
+        return mask_api_key(obj.openrouter_api_key)
+
     def validate_openrouter_api_key(self, value):
         """Validate OpenRouter API key format if provided"""
         if value and value.strip():

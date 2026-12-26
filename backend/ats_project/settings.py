@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -89,6 +90,12 @@ LLM_PROVIDER = 'openrouter'  # Options: 'openrouter' (Ollama support deprecated)
 # OLLAMA_BASE_URL = 'http://localhost:11434'
 # OLLAMA_MODEL = 'llama3.1'
 # OLLAMA_MAX_TOKENS = 32768
+
+# Field-level encryption keys for sensitive DB columns (e.g., UserProfile.openrouter_api_key).
+# Comma-separated Fernet keys; the first key encrypts new writes and all keys decrypt (rotation).
+# Generate one with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+_raw_encryption_keys = os.environ.get('FIELD_ENCRYPTION_KEYS') or os.environ.get('FIELD_ENCRYPTION_KEY', '')
+FIELD_ENCRYPTION_KEYS = [k.strip() for k in _raw_encryption_keys.split(',') if k.strip()]
 
 # OpenRouter Settings (User-provided values required)
 OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1'

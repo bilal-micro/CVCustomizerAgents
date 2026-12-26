@@ -1,18 +1,18 @@
 # Pre-Publish Security & Repository Hygiene Audit
 
-> **Scope:** Read-only audit of `/home/belal/CVCustomizerAgents` (`main` @ `e4916c2`).  
-> **No application code was modified.** All findings below are documented with exact file paths and line numbers for manual remediation prior to making the repository public.
+> **Scope:** Read-only audit of `/home/belal/CVCustomizerAgents` (`main` @ `331c530` + uncommitted API key encryption & Profile UI updates).  
+> **No application code was modified by this audit.** Findings reflect current working-tree status for manual remediation prior to making the repository public.
 
 ---
 
 ## Summary Matrix
 
-| Severity | Count | Categories |
-|---|---|---|
-| **CRITICAL** | 2 | Hardcoded cryptographic secret, SQLite DB containing user data/API keys in Git history |
-| **HIGH** | 3 | Plaintext API key storage & response exposure, cross-user IDOR, dev server & permissive prod defaults |
-| **MEDIUM** | 3 | Hardcoded personal domain/subpath, personal filesystem paths & internal artifacts, non-English internal comments |
-| **LOW** | 4 | `.env.example` config drift, unregistered refresh endpoint, regional platform names in prompt, minor React hook dep & case-collision risk |
+| Severity | Open | Resolved | Categories |
+|---|---|---|---|
+| **CRITICAL** | 2 | 0 | Hardcoded cryptographic secret, SQLite DB containing user data/API keys in Git history |
+| **HIGH** | 2 | 1 | ~~Plaintext API key storage & response exposure (H-1 resolved)~~, cross-user IDOR, dev server & permissive prod defaults |
+| **MEDIUM** | 2 | 1 | Hardcoded personal domain/subpath, personal filesystem paths & internal artifacts, ~~non-English internal comments (M-3 resolved)~~ |
+| **LOW** | 4 | 0 | `.env.example` config drift (partially updated for `FIELD_ENCRYPTION_KEYS`), unregistered refresh endpoint, regional platform names in prompt, minor React hook dep & case-collision risk |
 
 ---
 
@@ -20,8 +20,8 @@
 
 ### C-1: Hardcoded Django `SECRET_KEY` (also used as JWT `SIGNING_KEY`)
 - **Locations:**
-  - `backend/ats_project/settings.py:23` — `SECRET_KEY = 'django-insecure-w*!m9!_9-tg76-y-ozy%@00*w&%b481%+e!_k0+@04nnqr7=12'`
-  - `backend/ats_project/settings.py:80` — `'SIGNING_KEY': SECRET_KEY` (reused for HS256 JWT signing)
+  - `backend/ats_project/settings.py:24` — `SECRET_KEY = 'django-insecure-w*!m9!_9-tg76-y-ozy%@00*w&%b481%+e!_k0+@04nnqr7=12'`
+  - `backend/ats_project/settings.py:81` — `'SIGNING_KEY': SECRET_KEY` (reused for HS256 JWT signing)
   - `Scopes/scope_2026_04_19_20_40_project_preparation.md:106` — exact same key duplicated in documentation
 - **Risk:** Anyone reading the public repo can forge arbitrary Django sessions, CSRF tokens, and HS256 JWT access/refresh tokens for any user.
 - **Remediation:**
@@ -43,15 +43,15 @@
 
 ## HIGH Findings
 
-### H-1: OpenRouter API Key Stored in Plaintext & Returned Unmasked by Profile API
-- **Locations:**
-  - `backend/ats_app/models.py:11-17` — `openrouter_api_key = models.CharField(max_length=500, ...)` (plaintext column, no field-level encryption).
-  - `backend/ats_app/serializers.py:34` — `'write_only': True` is commented out.
-  - `backend/ats_app/serializers.py:45-57` — masking logic inside `to_representation()` is commented out, so `GET /cv-ats/api/auth/profile/` and `PUT /cv-ats/api/auth/profile/` return the raw API key in JSON responses.
-  - `frontend/src/pages/ProfilePage.tsx:167-194` — fetches and populates the raw key into the DOM input field.
-- **Remediation:**
-  1. Encrypt `openrouter_api_key` at rest (e.g., Fernet key from env var).
-  2. Re-enable masking (`sk-or-****...`) or `write_only=True` in `UserProfileSerializer`, returning a boolean `has_api_key` flag instead of the raw secret.
+### H-1: OpenRouter API Key Stored in Plaintext & Returned Unmasked by Profile API — **RESOLVED**
+- **Implemented Fixes:**
+  - `backend/ats_app/services/encryption.py` — Fernet/MultiFernet encryption helper (`enc:v1:` prefix, `FIELD_ENCRYPTION_KEYS` rotation, fail-closed `ImproperlyConfigured` when `DEBUG=False`, `mask_api_key()`).
+  - `backend/ats_app/fields.py` & `backend/ats_app/models.py:13-18` — `UserProfile.openrouter_api_key` migrated to `EncryptedTextField`.
+  - `backend/ats_app/serializers.py:28-53` — `openrouter_api_key` set to `write_only=True`; responses return only `has_api_key` and `api_key_masked`.
+  - `backend/ats_app/admin.py:45-46` — `exclude = ('openrouter_api_key',)` keeps decrypted keys out of Django Admin.
+  - `backend/ats_app/management/commands/encrypt_api_keys.py` — `--dry-run` backfill & `--rotate` command for existing databases.
+  - `frontend/src/pages/ProfilePage.tsx` & `frontend/src/api/index.ts:25-44` — replaced raw key input with read-only masked preview, hardened Add/Update/Remove modals, and stripped `error.config.data`/`error.request` from Axios console logs.
+- **Residual Operational Step:** Generate & apply Django migration, set strong `FIELD_ENCRYPTION_KEYS` in production, and run `python manage.py encrypt_api_keys` on any existing database. (Remember to rotate any historical keys in C-2.)
 
 ### H-2: Missing Per-User Scoping on `StageResultViewSet` (IDOR)
 - **Location:** `backend/ats_app/views.py:376-378`
@@ -99,11 +99,8 @@
 - **Note:** No hardcoded private LAN IPs (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`), AWS/GCP/GitHub tokens (`AKIA`, `AIza`, `ghp_`), or real OpenRouter API keys (`sk-or-v1-...`) were found in source files.
 - **Remediation:** Archive or remove `Scopes/`, `ExecutionSummary/`, and `SETUP_STATUS.md` before publishing if you want a clean public repository root.
 
-### M-3: Mixed-Language Internal Comments
-- **Locations:**
-  - `backend/ats_app/serializers.py:45-55` — Arabic comments inside `UserProfileSerializer.to_representation`.
-  - `backend/ats_app/admin.py:39-63` — Arabic comments inside `UserProfileAdmin`.
-- **Remediation:** Translate to English comments for international open-source readability (non-security hygiene).
+### M-3: Mixed-Language Internal Comments — **RESOLVED**
+- **Status:** Arabic comments in `backend/ats_app/serializers.py` and `backend/ats_app/admin.py` were removed/replaced with concise English comments during the API key hardening updates.
 
 ---
 
@@ -112,9 +109,9 @@
 ### L-1: `.env.example` Exists & Drifts From Actual Code
 - **Status:** `.env.example` **already exists** at the repository root and was **not overwritten** per the *"only if missing"* rule.
 - **Drift Details:**
-  - `.env.example:5-7` declares `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `docker-compose.yml:52` declares an unused `postgres-data` volume — yet `settings.py:134-139` exclusively configures SQLite (`BASE_DIR / 'db.sqlite3'`), and `requirements.txt` contains no `psycopg` driver.
-  - `.env.example:17` declares `OLLAMA_HOST`, and lines 20-21 declare `EXTERNAL_LLM_API_KEY` / `EXTERNAL_LLM_ENDPOINT`, whereas `settings.py` reads **zero** `os.environ` / `os.getenv` variables (only `DJANGO_SETTINGS_MODULE` is read in `manage.py:9`, `wsgi.py:14`, and `asgi.py:14`).
-  - Missing documented keys if you later wire env loading: `DJANGO_SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FORCE_SCRIPT_NAME`, `LLM_PROVIDER`, `OPENROUTER_BASE_URL`, `OPENROUTER_MAX_TOKENS`.
+  - `.env.example:10-12` declares `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `docker-compose.yml` declares an unused `postgres-data` volume — yet `settings.py:143-144` exclusively configures SQLite (`BASE_DIR / 'db.sqlite3'`), and `requirements.txt` contains no `psycopg` driver.
+  - `.env.example` now documents `FIELD_ENCRYPTION_KEYS` (lines 4-7) and `settings.py:97-98` reads `FIELD_ENCRYPTION_KEYS` (with `FIELD_ENCRYPTION_KEY` fallback) from `os.environ` (forwarded in `docker-compose.yml:15`). However, `OLLAMA_HOST`, `EXTERNAL_LLM_API_KEY`, `EXTERNAL_LLM_ENDPOINT`, and `SECRET_KEY` are still not read from `os.environ` inside `settings.py`.
+  - Still missing env-loading wiring in `settings.py`: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FORCE_SCRIPT_NAME`, `LLM_PROVIDER`, `OPENROUTER_BASE_URL`, `OPENROUTER_MAX_TOKENS`.
 
 ### L-2: Unregistered Frontend Refresh Token Endpoint
 - **Location:** `frontend/src/context/AuthContext.tsx:150` calls `POST /cv-ats/api/auth/token/refresh/`.
@@ -135,7 +132,7 @@
 - [ ] Rotate any OpenRouter API keys and dev passwords previously saved in `backend/db.sqlite3`.
 - [ ] Purge `backend/db.sqlite3` from Git history (`git filter-repo` or clean initial commit).
 - [ ] Move `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, and `FORCE_SCRIPT_NAME` to environment variables.
-- [ ] Encrypt `UserProfile.openrouter_api_key` and restore response masking in `UserProfileSerializer`.
+- [x] Encrypt `UserProfile.openrouter_api_key` at rest (Fernet/MultiFernet `EncryptedTextField`), switch `UserProfileSerializer` to write-only + `has_api_key`/`api_key_masked`, exclude raw key in `UserProfileAdmin`, and harden `ProfilePage.tsx` + Axios error logging. *(Still run migration + `encrypt_api_keys` on existing DBs and set `FIELD_ENCRYPTION_KEYS` in production.)*
 - [ ] Add `get_queryset()` user scoping + `IsAuthenticated` permission on `StageResultViewSet`.
 - [ ] Replace `runserver` with Gunicorn in `backend/Dockerfile` / `docker-compose.yml`.
 - [ ] Clean or archive `Scopes/`, `ExecutionSummary/`, `SETUP_STATUS.md`, and legacy `Docs/` (resolving `Docs/` vs `docs/` casing).
