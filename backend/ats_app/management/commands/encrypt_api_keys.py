@@ -15,28 +15,35 @@ from ats_app.services.encryption import (
 
 class Command(BaseCommand):
     help = (
-        "Encrypt legacy plaintext UserProfile.openrouter_api_key values at rest. "
-        "Pass --rotate to re-encrypt existing ciphertexts with the primary key in FIELD_ENCRYPTION_KEYS."
+        "Manage UserProfile.openrouter_api_key encryption at rest: encrypt legacy plaintext rows, "
+        "clear all legacy plaintext rows (--clear-legacy), or rotate existing ciphertexts (--rotate)."
     )
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--dry-run",
             action="store_true",
-            help="Report what would be encrypted/rotated without modifying the database.",
+            help="Report what would be changed without modifying the database.",
         )
         parser.add_argument(
             "--rotate",
             action="store_true",
             help="Also re-encrypt already-encrypted values using the primary key.",
         )
+        parser.add_argument(
+            "--clear-legacy",
+            action="store_true",
+            help="Reset all unencrypted legacy openrouter_api_key values to empty string ('').",
+        )
 
     def handle(self, *args, **options):
         dry_run = options["dry_run"]
         rotate = options["rotate"]
+        clear_legacy = options["clear_legacy"]
 
-        # Fail fast if FIELD_ENCRYPTION_KEYS is invalid or missing in production.
-        get_fernet()
+        if rotate or not clear_legacy:
+            # Fail fast if FIELD_ENCRYPTION_KEYS is invalid or missing in production.
+            get_fernet()
 
         table = connection.ops.quote_name(UserProfile._meta.db_table)
         pk_col = connection.ops.quote_name(UserProfile._meta.pk.column)
@@ -50,6 +57,7 @@ class Command(BaseCommand):
 
         empty_count = 0
         encrypted_count = 0
+        cleared_count = 0
         rotated_count = 0
         already_encrypted_count = 0
         failed_pks = []
@@ -61,8 +69,12 @@ class Command(BaseCommand):
                 continue
 
             if not is_encrypted(raw_value):
-                updates.append((encrypt_value(raw_value), pk))
-                encrypted_count += 1
+                if clear_legacy:
+                    updates.append(("", pk))
+                    cleared_count += 1
+                else:
+                    updates.append((encrypt_value(raw_value), pk))
+                    encrypted_count += 1
             elif rotate:
                 try:
                     updates.append((rotate_value(raw_value), pk))
@@ -90,7 +102,7 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 f"{mode}Processed {len(rows)} profile(s): "
-                f"encrypted={encrypted_count}, rotated={rotated_count}, "
+                f"encrypted={encrypted_count}, cleared={cleared_count}, rotated={rotated_count}, "
                 f"already_encrypted={already_encrypted_count}, empty={empty_count}."
             )
         )

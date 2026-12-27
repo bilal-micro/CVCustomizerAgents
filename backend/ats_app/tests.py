@@ -1,5 +1,4 @@
 import io
-from unittest.mock import patch
 
 from cryptography.fernet import Fernet
 from django.contrib.admin.sites import AdminSite
@@ -75,13 +74,11 @@ class EncryptionHelperTests(SimpleTestCase):
                 encryption.decrypt_value(ciphertext)
             self.assertNotIn(SAMPLE_KEY, str(ctx2.exception))
 
-    def test_decrypt_rejects_unencrypted_by_default(self):
+    def test_decrypt_and_rotate_reject_unencrypted_values(self):
         with self.assertRaises(encryption.DecryptionError):
             encryption.decrypt_value(SAMPLE_KEY)
-        self.assertEqual(
-            encryption.decrypt_value(SAMPLE_KEY, allow_legacy_plaintext=True),
-            SAMPLE_KEY,
-        )
+        with self.assertRaises(encryption.DecryptionError):
+            encryption.rotate_value(SAMPLE_KEY)
 
     def test_key_rotation_with_multifernet(self):
         encrypted_old = encryption.encrypt_value(SAMPLE_KEY)
@@ -146,14 +143,35 @@ class UserProfileEncryptionTests(TestCase):
         self.assertTrue(encryption.is_encrypted(raw))
         self.assertEqual(UserProfile.objects.get(pk=profile.id).openrouter_api_key, SAMPLE_KEY)
 
-    def test_legacy_plaintext_readable_with_warning(self):
+    def test_unencrypted_db_value_fails_closed(self):
         profile = UserProfile.objects.create(user=self.user)
         self._set_raw_db_key(profile.id, SAMPLE_KEY)
-        with patch("ats_app.fields.logger.warning") as warn_mock:
-            loaded = UserProfile.objects.get(pk=profile.id)
-            self.assertEqual(loaded.openrouter_api_key, SAMPLE_KEY)
-            warn_mock.assert_called_once()
-            self.assertNotIn(SAMPLE_KEY, str(warn_mock.call_args))
+        with self.assertRaises(encryption.DecryptionError) as ctx:
+            UserProfile.objects.get(pk=profile.id)
+        self.assertNotIn(SAMPLE_KEY, str(ctx.exception))
+
+    def test_encrypt_api_keys_clear_legacy_resets_plaintext_to_empty(self):
+        p_plain = UserProfile.objects.create(user=self.user)
+        self._set_raw_db_key(p_plain.id, SAMPLE_KEY)
+
+        u2 = User.objects.create_user(username="bob", password="strong-password-123")
+        p_enc = UserProfile.objects.create(user=u2, openrouter_api_key=SAMPLE_KEY)
+
+        # Dry run reports cleared=1 without mutating DB
+        out = io.StringIO()
+        call_command("encrypt_api_keys", "--clear-legacy", "--dry-run", stdout=out)
+        self.assertEqual(self._raw_db_key(p_plain.id), SAMPLE_KEY)
+        self.assertIn("cleared=1", out.getvalue())
+        self.assertIn("already_encrypted=1", out.getvalue())
+
+        # Real run clears legacy plaintext while preserving encrypted rows
+        out = io.StringIO()
+        with override_settings(DEBUG=False, FIELD_ENCRYPTION_KEYS=[]):
+            call_command("encrypt_api_keys", "--clear-legacy", stdout=out)
+        self.assertEqual(self._raw_db_key(p_plain.id), "")
+        self.assertIn("cleared=1", out.getvalue())
+        self.assertEqual(UserProfile.objects.get(pk=p_plain.id).openrouter_api_key, "")
+        self.assertEqual(UserProfile.objects.get(pk=p_enc.id).openrouter_api_key, SAMPLE_KEY)
 
     def test_encrypt_api_keys_command_dry_run_backfill_and_rotate(self):
         p_plain = UserProfile.objects.create(user=self.user)

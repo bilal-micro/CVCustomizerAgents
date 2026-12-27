@@ -88,17 +88,15 @@ def encrypt_value(value: Optional[str]) -> Optional[str]:
     return f"{ENCRYPTED_PREFIX}{token}"
 
 
-def decrypt_value(value: Optional[str], *, allow_legacy_plaintext: bool = False) -> Optional[str]:
+def decrypt_value(value: Optional[str]) -> Optional[str]:
     """Decrypt a versioned ciphertext value.
 
-    Raises DecryptionError on tampered ciphertext, wrong key, or unexpected
-    plaintext (unless allow_legacy_plaintext=True).
+    Strictly fails closed: raises DecryptionError on unencrypted plaintext,
+    tampered ciphertext, or wrong encryption keys.
     """
     if value is None or value == "":
         return value
     if not is_encrypted(value):
-        if allow_legacy_plaintext:
-            return value
         raise DecryptionError("Stored value is not encrypted with a recognized prefix.")
 
     token = value[len(ENCRYPTED_PREFIX):].encode("utf-8")
@@ -111,11 +109,11 @@ def decrypt_value(value: Optional[str], *, allow_legacy_plaintext: bool = False)
 
 
 def rotate_value(value: Optional[str]) -> Optional[str]:
-    """Re-encrypt an existing ciphertext or legacy plaintext with the primary key."""
+    """Re-encrypt an existing ciphertext with the primary key."""
     if value is None or value == "":
         return value
     if not is_encrypted(value):
-        return encrypt_value(value)
+        raise DecryptionError("Cannot rotate unencrypted value; clear or encrypt it first.")
 
     token = value[len(ENCRYPTED_PREFIX):].encode("utf-8")
     try:
